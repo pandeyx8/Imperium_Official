@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+ignore = [
+    "B008",   # Do not perform function call `Depends` in argument defaults (standard FastAPI pattern)
+    "BLE001", # Blind exception catch (safe fallbacks / logging)
+]

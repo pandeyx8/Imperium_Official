@@ -1,0 +1,69 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+try:
+    from app.api.health import router as health_router
+    from app.api.mapping import router as mapping_router
+    from app.api.results import router as results_router
+    from app.api.uploads import router as uploads_router
+    from app.api.validation import router as validation_router
+    from app.core.config import settings
+    from app.core.logging import logger
+except ImportError:
+    from backend.app.api.health import router as health_router
+    from backend.app.api.mapping import router as mapping_router
+    from backend.app.api.results import router as results_router
+    from backend.app.api.uploads import router as uploads_router
+    from backend.app.api.validation import router as validation_router
+    from backend.app.core.config import settings
+    from backend.app.core.logging import logger
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Application startup
+    logger.info(f"Starting {settings.PROJECT_NAME} (v{settings.VERSION}) in [{settings.APPLICATION_ENV}] environment")
+    yield
+    # Application shutdown
+    logger.info(f"Stopping {settings.PROJECT_NAME}")
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    docs_url=f"{settings.API_V1_STR}/docs",
+    redoc_url=f"{settings.API_V1_STR}/redoc",
+    lifespan=lifespan,
+)
+
+# Set up CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register health check routes at root (standard for container orchestrators)
+app.include_router(health_router)
+
+# Register API v1 routes
+app.include_router(health_router, prefix=settings.API_V1_STR)
+app.include_router(uploads_router, prefix=settings.API_V1_STR)
+app.include_router(mapping_router, prefix=settings.API_V1_STR)
+app.include_router(validation_router, prefix=settings.API_V1_STR)
+app.include_router(results_router, prefix=settings.API_V1_STR)
+
+
+@app.get("/")
+async def root():
+    return {
+        "service": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "docs": f"{settings.API_V1_STR}/docs",
+        "health": "/health",
+    }
