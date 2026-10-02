@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 try:
     from app.api.health import router as health_router
+    from app.api.jobs import router as jobs_router
+    from app.api.leads import router as leads_router
     from app.api.mapping import router as mapping_router
     from app.api.results import router as results_router
     from app.api.uploads import router as uploads_router
@@ -13,6 +15,8 @@ try:
     from app.core.logging import logger
 except ImportError:
     from backend.app.api.health import router as health_router
+    from backend.app.api.jobs import router as jobs_router
+    from backend.app.api.leads import router as leads_router
     from backend.app.api.mapping import router as mapping_router
     from backend.app.api.results import router as results_router
     from backend.app.api.uploads import router as uploads_router
@@ -57,6 +61,8 @@ app.include_router(uploads_router, prefix=settings.API_V1_STR)
 app.include_router(mapping_router, prefix=settings.API_V1_STR)
 app.include_router(validation_router, prefix=settings.API_V1_STR)
 app.include_router(results_router, prefix=settings.API_V1_STR)
+app.include_router(jobs_router, prefix=settings.API_V1_STR)
+app.include_router(leads_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

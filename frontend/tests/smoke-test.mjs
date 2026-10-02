@@ -20,6 +20,13 @@ const criticalFiles = [
   "app/globals.css",
   "lib/api.ts",
   "lib/utils.ts",
+  "components/Navbar.tsx",
+  "components/FileUploadSection.tsx",
+  "components/MappingModal.tsx",
+  "components/ProcessingScreen.tsx",
+  "components/DashboardView.tsx",
+  "components/DetailedAnalysisTabs.tsx",
+  "components/LeadCaptureModal.tsx",
 ];
 
 for (const relPath of criticalFiles) {

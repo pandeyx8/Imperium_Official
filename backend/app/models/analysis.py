@@ -32,6 +32,13 @@ class AnalysisStatus(str, enum.Enum):
     FAILED = "FAILED"
 
 
+class JobStatus(str, enum.Enum):
+    QUEUED = "QUEUED"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
 class IssueSeverity(str, enum.Enum):
     INFO = "INFO"
     WARNING = "WARNING"
@@ -67,6 +74,61 @@ class Analysis(Base):
     validation_issues: Mapped[list["ValidationIssue"]] = relationship(
         "ValidationIssue", back_populates="analysis", cascade="all, delete-orphan"
     )
+    jobs: Mapped[list["AnalysisJob"]] = relationship(
+        "AnalysisJob", back_populates="analysis", cascade="all, delete-orphan"
+    )
+    leads: Mapped[list["Lead"]] = relationship(
+        "Lead", back_populates="analysis", cascade="all, delete-orphan"
+    )
+
+
+class AnalysisJob(Base):
+    __tablename__ = "analysis_jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("analyses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    status: Mapped[JobStatus] = mapped_column(
+        Enum(JobStatus),
+        nullable=False,
+        default=JobStatus.QUEUED,
+        index=True,
+    )
+    progress_percentage: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    current_stage: Mapped[str] = mapped_column(String(128), nullable=False, default="Queued")
+    stage_message: Mapped[str] = mapped_column(String(255), nullable=False, default="Job is in queue...")
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    analysis: Mapped["Analysis"] = relationship("Analysis", back_populates="jobs")
+
+
+class Lead(Base):
+    __tablename__ = "leads"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    analysis_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("analyses.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    official_email: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    institution: Mapped[str] = mapped_column(String(255), nullable=False)
+    designation: Mapped[str] = mapped_column(String(128), nullable=False)
+    source_tool: Mapped[str] = mapped_column(String(128), nullable=False, default="Placement Excel Analyzer")
+    consent_given: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    communication_preference: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    analysis: Mapped["Analysis"] = relationship("Analysis", back_populates="leads")
 
 
 class AnalysisFile(Base):

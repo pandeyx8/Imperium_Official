@@ -5,11 +5,174 @@ export interface HealthResponse {
   timestamp: string;
 }
 
-export interface ReadyResponse {
+export interface UploadResponse {
+  analysis_id: string;
+  file_id: string;
+  filename: string;
+  file_size: number;
+  mime_type: string;
+  sheet_names: string[];
+  primary_sheet: string;
   status: string;
-  service: string;
-  timestamp: string;
-  dependencies: Record<string, string>;
+  message: string;
+}
+
+export interface DatasetColumnInfo {
+  source_name: string;
+  normalized_name: string;
+  canonical_field: string | null;
+  confidence_score: number;
+  is_ambiguous: boolean;
+  sample_values: (string | number | boolean | null)[];
+}
+
+export interface MappingResponse {
+  analysis_id: string;
+  sheet_name: string;
+  total_columns: number;
+  mapped_columns_count: number;
+  is_valid: boolean;
+  columns: DatasetColumnInfo[];
+  canonical_fields: string[];
+}
+
+export interface JobStatusResponse {
+  analysis_id: string;
+  job_id: string;
+  status: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED";
+  progress_percentage: number;
+  current_stage: string;
+  stage_message: string;
+  error_message?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+}
+
+export interface OverviewKPIs {
+  total_students: number;
+  eligible_students: number;
+  eligibility_determinable: boolean;
+  eligibility_note?: string | null;
+  placed_students: number;
+  unplaced_students: number;
+  placement_percentage: number;
+  placed_with_package_count: number;
+  average_package?: number | null;
+  median_package?: number | null;
+  highest_package?: number | null;
+  lowest_package?: number | null;
+}
+
+export interface TopRecruiterItem {
+  company_name: string;
+  hires_count: number;
+}
+
+export interface DepartmentMetric {
+  department: string;
+  total_students: number;
+  placed_students: number;
+  unplaced_students: number;
+  placement_percentage: number;
+  placed_with_package_count: number;
+  average_package?: number | null;
+  median_package?: number | null;
+  highest_package?: number | null;
+  lowest_package?: number | null;
+  top_recruiters: TopRecruiterItem[];
+}
+
+export interface RecruiterMetric {
+  company_name: string;
+  hires_count: number;
+  placement_contribution_pct: number;
+  average_package?: number | null;
+  highest_package?: number | null;
+  departments_hired_from: string[];
+}
+
+export interface PeriodTrendItem {
+  period: string;
+  total_students: number;
+  placed_students: number;
+  placement_percentage: number;
+  average_package?: number | null;
+  highest_package?: number | null;
+}
+
+export interface TrendAnalysisResult {
+  is_available: boolean;
+  reason?: string | null;
+  periods: PeriodTrendItem[];
+}
+
+export interface MissingDataField {
+  field: string;
+  missing_count: number;
+  present_count: number;
+  coverage_percentage: number;
+}
+
+export interface AnomalyItem {
+  id: string;
+  category: string;
+  description: string;
+  affected_value?: string | null;
+  student_reference?: string | null;
+}
+
+export interface AnalysisResultsResponse {
+  analysis_id: string;
+  title: string;
+  status: string;
+  kpis: OverviewKPIs;
+  departments: DepartmentMetric[];
+  recruiters: RecruiterMetric[];
+  trend: TrendAnalysisResult;
+  missing_data: MissingDataField[];
+  anomalies: AnomalyItem[];
+}
+
+export interface ValidationIssueItem {
+  id: string;
+  severity: "INFO" | "WARNING" | "ERROR";
+  type: string;
+  field?: string | null;
+  affected_records: number;
+  message: string;
+}
+
+export interface ValidationSummary {
+  total_issues: number;
+  errors_count: number;
+  warnings_count: number;
+  info_count: number;
+}
+
+export interface ValidationResponse {
+  analysis_id: string;
+  summary: ValidationSummary;
+  issues: ValidationIssueItem[];
+}
+
+export interface LeadCreateRequest {
+  name: string;
+  official_email: string;
+  institution: string;
+  designation: string;
+  analysis_id?: string | null;
+  consent_given: boolean;
+  communication_preference: boolean;
+}
+
+export interface LeadResponse {
+  id: string;
+  name: string;
+  official_email: string;
+  institution: string;
+  designation: string;
+  created_at: string;
+  message: string;
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -24,35 +187,145 @@ export async function checkBackendHealth(): Promise<{
   try {
     const response = await fetch(`${API_BASE_URL}/health`, {
       method: "GET",
-      headers: {
-        "Accept": "application/json",
-      },
+      headers: { Accept: "application/json" },
       cache: "no-store",
     });
-
     const latencyMs = Date.now() - startTime;
-
     if (!response.ok) {
-      return {
-        ok: false,
-        latencyMs,
-        error: `HTTP error: ${response.status} ${response.statusText}`,
-      };
+      return { ok: false, latencyMs, error: `HTTP ${response.status} ${response.statusText}` };
     }
-
     const data: HealthResponse = await response.json();
-    return {
-      ok: true,
-      latencyMs,
-      data,
-    };
+    return { ok: true, latencyMs, data };
   } catch (err: unknown) {
     const latencyMs = Date.now() - startTime;
     const message = err instanceof Error ? err.message : "Failed to connect to backend server";
-    return {
-      ok: false,
-      latencyMs,
-      error: message,
-    };
+    return { ok: false, latencyMs, error: message };
   }
+}
+
+export async function uploadSpreadsheet(file: File): Promise<UploadResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/uploads`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Upload failed");
+  }
+
+  return response.json();
+}
+
+export async function getColumnMapping(analysisId: string, sheetName?: string): Promise<MappingResponse> {
+  const url = new URL(`${API_BASE_URL}/api/v1/analyses/${analysisId}/mapping`);
+  if (sheetName) {
+    url.searchParams.append("sheet_name", sheetName);
+  }
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to fetch column mappings");
+  }
+
+  return response.json();
+}
+
+export async function saveColumnMapping(
+  analysisId: string,
+  mappings: Record<string, string | null>,
+  sheetName?: string
+): Promise<MappingResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/mapping`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ sheet_name: sheetName, mappings }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to save column mappings");
+  }
+
+  return response.json();
+}
+
+export async function startProcessingJob(analysisId: string): Promise<{ analysis_id: string; job_id: string; status: string }> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/process`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to start analysis job");
+  }
+
+  return response.json();
+}
+
+export async function getJobStatus(analysisId: string): Promise<JobStatusResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/status`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to poll job status");
+  }
+
+  return response.json();
+}
+
+export async function getAnalysisResults(analysisId: string): Promise<AnalysisResultsResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/results`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to load analysis results");
+  }
+
+  return response.json();
+}
+
+export async function getValidationIssues(analysisId: string): Promise<ValidationResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/validation`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to load validation issues");
+  }
+
+  return response.json();
+}
+
+export async function submitInstitutionalLead(payload: LeadCreateRequest): Promise<LeadResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/leads`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to submit institutional inquiry");
+  }
+
+  return response.json();
 }

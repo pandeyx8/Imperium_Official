@@ -1,0 +1,287 @@
+"use client";
+
+import React from "react";
+import {
+  AnalysisResultsResponse,
+  DepartmentMetric,
+  RecruiterMetric,
+} from "../lib/api";
+import {
+  Users,
+  Award,
+  TrendingUp,
+  Briefcase,
+  AlertCircle,
+  Building2,
+  GraduationCap,
+  Sparkles,
+  Download,
+  RotateCcw,
+} from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Cell,
+  PieChart,
+  Pie,
+} from "recharts";
+
+interface DashboardViewProps {
+  results: AnalysisResultsResponse;
+  onReset: () => void;
+  onOpenAdvisorModal: () => void;
+}
+
+const formatINR = (val?: number | null) => {
+  if (val === null || val === undefined) return "N/A";
+  if (val >= 100000) {
+    const lpa = (val / 100000).toFixed(2);
+    return `₹${lpa} LPA`;
+  }
+  return `₹${val.toLocaleString("en-IN")}`;
+};
+
+const COLORS = ["#6366f1", "#3b82f6", "#06b6d4", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899"];
+
+export const DashboardView: React.FC<DashboardViewProps> = ({
+  results,
+  onReset,
+  onOpenAdvisorModal,
+}) => {
+  const { kpis, departments, recruiters } = results;
+
+  // Prepare chart data for departments
+  const deptChartData = departments.map((d) => ({
+    name: d.department,
+    placementRate: d.placement_percentage,
+    avgPackageLPA: d.average_package ? parseFloat((d.average_package / 100000).toFixed(2)) : 0,
+    placed: d.placed_students,
+    total: d.total_students,
+  }));
+
+  // Prepare chart data for recruiters
+  const recruiterChartData = recruiters.slice(0, 6).map((r) => ({
+    name: r.company_name,
+    hires: r.hires_count,
+    share: r.placement_contribution_pct,
+  }));
+
+  return (
+    <div className="mx-auto max-w-7xl py-6 px-4 space-y-8">
+      {/* Dashboard Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+        <div>
+          <div className="flex items-center space-x-2">
+            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
+              Audit Verified
+            </span>
+            <span className="text-xs text-slate-400">Deterministic Engine v1.0</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">
+            {results.title || "Institutional Placement Analytics"}
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Zero-hallucination institutional metrics computed from raw dataset records.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={onReset}
+            className="flex items-center space-x-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Analyze New Dataset</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAdvisorModal}
+            className="flex items-center space-x-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 transition"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Institutional Report</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 5 Top KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {/* Total Students */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm hover:border-slate-700 transition">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="text-xs font-medium">Total Registered</span>
+            <Users className="h-4 w-4 text-indigo-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white font-mono">{kpis.total_students}</p>
+          <div className="mt-2 text-[11px] text-slate-400">
+            {kpis.eligibility_determinable ? (
+              <span className="text-emerald-400 font-medium">
+                {kpis.eligible_students} verified eligible
+              </span>
+            ) : (
+              <span className="text-slate-500 italic">Eligibility column omitted</span>
+            )}
+          </div>
+        </div>
+
+        {/* Placement Rate */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm hover:border-slate-700 transition">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="text-xs font-medium">Placement Rate</span>
+            <Award className="h-4 w-4 text-emerald-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-emerald-400 font-mono">
+            {kpis.placement_percentage}%
+          </p>
+          <p className="mt-2 text-[11px] text-slate-400">
+            <strong className="text-slate-200">{kpis.placed_students}</strong> placed /{" "}
+            <span className="text-slate-400">{kpis.unplaced_students} unplaced</span>
+          </p>
+        </div>
+
+        {/* Average CTC */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm hover:border-slate-700 transition">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="text-xs font-medium">Average Package</span>
+            <TrendingUp className="h-4 w-4 text-cyan-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-white font-mono">
+            {formatINR(kpis.average_package)}
+          </p>
+          <p className="mt-2 text-[11px] text-slate-400">
+            Based on {kpis.placed_with_package_count} offers with CTC
+          </p>
+        </div>
+
+        {/* Median CTC */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm hover:border-slate-700 transition">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="text-xs font-medium">Median Package</span>
+            <Briefcase className="h-4 w-4 text-amber-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-amber-300 font-mono">
+            {formatINR(kpis.median_package)}
+          </p>
+          <p className="mt-2 text-[11px] text-slate-400">Resistant to high compensation skew</p>
+        </div>
+
+        {/* Highest Package */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm hover:border-slate-700 transition">
+          <div className="flex items-center justify-between text-slate-400">
+            <span className="text-xs font-medium">Highest Package</span>
+            <Sparkles className="h-4 w-4 text-purple-400" />
+          </div>
+          <p className="mt-2 text-2xl font-bold text-purple-300 font-mono">
+            {formatINR(kpis.highest_package)}
+          </p>
+          <p className="mt-2 text-[11px] text-slate-400">
+            Min package: {formatINR(kpis.lowest_package)}
+          </p>
+        </div>
+      </div>
+
+      {/* Two Interactive Visual Charts */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Department Placement & CTC Chart */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-2">
+              <GraduationCap className="h-4 w-4 text-indigo-400" />
+              <h3 className="text-sm font-semibold text-white">
+                Department Placement Rate (%) & Average CTC (LPA)
+              </h3>
+            </div>
+            <span className="text-[11px] text-slate-500">Per Academic Department</span>
+          </div>
+
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={deptChartData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} tickLine={false} />
+                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0f172a",
+                    borderColor: "#334155",
+                    borderRadius: "0.75rem",
+                    fontSize: "12px",
+                    color: "#f8fafc",
+                  }}
+                  formatter={(value: any, name?: any) => [
+                    name === "placementRate" ? `${value}%` : `₹${value} LPA`,
+                    name === "placementRate" ? "Placement Rate" : "Avg Package",
+                  ]}
+                />
+                <Bar dataKey="placementRate" fill="#6366f1" radius={[4, 4, 0, 0]} name="placementRate" />
+                <Bar dataKey="avgPackageLPA" fill="#06b6d4" radius={[4, 4, 0, 0]} name="avgPackageLPA" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 flex items-center justify-center space-x-6 text-xs text-slate-400">
+            <div className="flex items-center space-x-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
+              <span>Placement Rate (%)</span>
+            </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
+              <span>Average Package (LPA)</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Top Recruiting Partners Share */}
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-2">
+              <Building2 className="h-4 w-4 text-cyan-400" />
+              <h3 className="text-sm font-semibold text-white">
+                Top Recruiting Partners (Hires Count)
+              </h3>
+            </div>
+            <span className="text-[11px] text-slate-500">Leading Employers</span>
+          </div>
+
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                layout="vertical"
+                data={recruiterChartData}
+                margin={{ top: 10, right: 20, left: 40, bottom: 10 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis type="number" stroke="#94a3b8" fontSize={11} tickLine={false} />
+                <YAxis type="category" dataKey="name" stroke="#94a3b8" fontSize={11} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0f172a",
+                    borderColor: "#334155",
+                    borderRadius: "0.75rem",
+                    fontSize: "12px",
+                    color: "#f8fafc",
+                  }}
+                  formatter={(value: any) => [`${value} Offers`, "Hires Count"]}
+                />
+                <Bar dataKey="hires" fill="#10b981" radius={[0, 4, 4, 0]}>
+                  {recruiterChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 text-center text-[11px] text-slate-400">
+            Contribution percentage reflects the share of total batch offers made by each company.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
