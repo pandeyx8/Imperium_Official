@@ -15,6 +15,7 @@ try:
         TopRecruiterItem,
         TrendAnalysisResult,
     )
+    from app.services.normalizer import ValueNormalizer
 except ImportError:
     from backend.app.schemas.results import (
         AnalysisResultsResponse,
@@ -27,6 +28,7 @@ except ImportError:
         TopRecruiterItem,
         TrendAnalysisResult,
     )
+    from backend.app.services.normalizer import ValueNormalizer
 
 
 class PlacementAnalyzer:
@@ -43,8 +45,15 @@ class PlacementAnalyzer:
         for r in records:
             if r.get("placement_status") == "PLACED":
                 pkg = r.get("package_value")
-                if pkg is not None and isinstance(pkg, (int, float)) and pkg > 0:
-                    packages.append(float(pkg))
+                if pkg is None:
+                    pkg = r.get("package_amount") or r.get("package") or r.get("ctc") or r.get("salary")
+                if pkg is not None:
+                    if isinstance(pkg, (int, float)) and pkg > 0:
+                        packages.append(float(pkg))
+                    elif isinstance(pkg, str) and pkg.strip():
+                        val, _ = ValueNormalizer.normalize_package(pkg)
+                        if val is not None and val > 0:
+                            packages.append(float(val))
         return packages
 
     @classmethod
@@ -183,13 +192,7 @@ class PlacementAnalyzer:
             hires_count = len(hires)
             contrib_pct = round((hires_count / total_placed * 100.0), 2) if total_placed > 0 else 0.0
 
-            valid_packages = [
-                h["package_value"]
-                for h in hires
-                if h.get("package_value") is not None
-                and isinstance(h.get("package_value"), (int, float))
-                and h["package_value"] > 0
-            ]
+            valid_packages = cls._extract_valid_packages(hires)
             avg_pkg = round(statistics.mean(valid_packages), 2) if valid_packages else None
             max_pkg = round(max(valid_packages), 2) if valid_packages else None
 

@@ -119,10 +119,12 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
             )
             dataset = (await db.execute(dataset_query)).scalar_one_or_none()
             if not dataset:
+                sheet_class = parsed_sheet.classification if hasattr(parsed_sheet, "classification") else "STUDENT_PLACEMENTS"
                 dataset = Dataset(
                     analysis_id=analysis_id,
                     sheet_name=parsed_sheet.sheet_name,
                     is_primary=True,
+                    sheet_classification=sheet_class,
                     row_count=len(parsed_sheet.records),
                     column_count=len(parsed_sheet.columns),
                     header_row_index=parsed_sheet.header_row_index,
@@ -137,8 +139,23 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
             if not existing_cols:
                 seen_canonical: dict[str, list] = {}
                 cols_to_add = []
-                for col_name in parsed_sheet.columns:
-                    matched_field, conf_score = ColumnNormalizer.match_column(col_name)
+
+                # Check if a college mapping profile matches the headers
+                college_profile_mappings = None
+                try:
+                    from app.services.mapping_profile import MappingProfileService
+                    matched_profile = await MappingProfileService.find_profile_by_headers(db, parsed_sheet.columns)
+                    if matched_profile:
+                        college_profile_mappings = matched_profile.column_mappings
+                except Exception:
+                    pass
+
+                for idx, col_name in enumerate(parsed_sheet.columns):
+                    orig_h = parsed_sheet.original_headers[idx] if idx < len(parsed_sheet.original_headers) else col_name
+                    prof = parsed_sheet.profiles.get(col_name) if hasattr(parsed_sheet, "profiles") else None
+                    matched_field, conf_score, evidence = ColumnNormalizer.match_column_with_evidence(
+                        col_name, profile=prof, college_profile=college_profile_mappings
+                    )
                     normalized_name = ColumnNormalizer.clean_column_name(col_name)
                     sample_vals = parsed_sheet.sample_previews.get(col_name, [])
 
@@ -147,12 +164,15 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
 
                     col_model = DatasetColumn(
                         dataset_id=dataset.id,
-                        source_name=col_name,
+                        source_name=orig_h,
+                        reconstructed_name=col_name,
                         normalized_name=normalized_name,
                         canonical_field=matched_field,
                         confidence_score=conf_score,
                         is_ambiguous=False,
                         sample_values=sample_vals,
+                        profiling_info=prof.to_dict() if prof else None,
+                        match_evidence=evidence,
                     )
                     cols_to_add.append(col_model)
                     db.add(col_model)
@@ -164,9 +184,9 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
                                 col_m.is_ambiguous = True
 
                 await db.flush()
-                col_mappings = {c.source_name: c.canonical_field for c in cols_to_add}
+                col_mappings = {c.reconstructed_name or c.source_name: c.canonical_field for c in cols_to_add}
             else:
-                col_mappings = {c.source_name: c.canonical_field for c in existing_cols}
+                col_mappings = {c.reconstructed_name or c.source_name: c.canonical_field for c in existing_cols}
 
             await db.commit()
 
@@ -205,7 +225,12 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
         )
         await asyncio.sleep(0.3)
         norm_list = [r["normalized_data"] for r in processed_records]
-        validation_res = DataQualityValidator.validate_records(norm_list)
+        raw_list = [r["raw_data"] for r in processed_records]
+        validation_res = DataQualityValidator.validate_records(
+            records=norm_list,
+            raw_records=raw_list,
+            sheet_name=parsed_sheet.sheet_name,
+        )
 
         async with async_session_maker() as db:
             # Clear old issues and persist current
@@ -223,6 +248,11 @@ async def run_analysis_pipeline(analysis_id: uuid.UUID, job_id: uuid.UUID) -> No
                         field_name=issue.get("field"),
                         affected_records=issue["affected_records"],
                         message=issue["message"],
+                        details={
+                            "sheet_name": issue.get("sheet_name"),
+                            "affected_rows": issue.get("affected_rows", []),
+                            "sample_details": issue.get("sample_details", []),
+                        },
                     )
                 )
             await db.commit()

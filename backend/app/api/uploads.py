@@ -1,11 +1,12 @@
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 try:
     from app.core.config import settings
     from app.core.database import get_db
+    from app.core.limiter import limiter
     from app.core.logging import logger
     from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
     from app.schemas.upload import UploadResponse
@@ -13,6 +14,7 @@ try:
 except ImportError:
     from backend.app.core.config import settings
     from backend.app.core.database import get_db
+    from backend.app.core.limiter import limiter
     from backend.app.core.logging import logger
     from backend.app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
     from backend.app.schemas.upload import UploadResponse
@@ -24,17 +26,19 @@ ALLOWED_EXTENSIONS = {".xlsx", ".csv"}
 
 
 @router.post("", response_model=UploadResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 async def upload_file(
+    request: Request,
     file: UploadFile = File(...),
     title: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
 ) -> UploadResponse:
     """
     Accepts XLSX or CSV placement spreadsheet uploads.
-    Validates extension, size limits, and non-emptiness.
+    Validates extension, magic byte signatures, size limits, and non-emptiness.
     Stores file securely and creates an Analysis session in PostgreSQL.
     """
-    original_filename = file.filename or "unknown.xlsx"
+    original_filename = Path(file.filename or "unknown.xlsx").name
     ext = Path(original_filename).suffix.lower()
 
     if ext not in ALLOWED_EXTENSIONS:
@@ -58,6 +62,13 @@ async def upload_file(
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"File exceeds maximum allowed size of {max_mb} MB.",
+        )
+
+    # Magic-byte signature verification
+    if ext == ".xlsx" and not content.startswith(b"PK"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid XLSX file: missing valid Excel archive signature.",
         )
 
     # Save to storage abstraction

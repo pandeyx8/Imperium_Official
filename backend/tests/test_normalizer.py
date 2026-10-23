@@ -28,6 +28,60 @@ def test_column_matching():
     assert score5 >= 0.85
 
 
+def test_column_matching_handles_inconsistent_headers_and_nonessential_columns():
+    reg_code, reg_score = ColumnNormalizer.match_column("Reg Code")
+    assert reg_code == "student_identifier"
+    assert reg_score >= 0.75
+
+    hired_by, hired_score = ColumnNormalizer.match_column("Hired By")
+    assert hired_by == "company_name"
+    assert hired_score >= 0.75
+
+    passing_year, year_score = ColumnNormalizer.match_column("Passing Year")
+    assert passing_year == "placement_period"
+    assert year_score >= 0.80
+
+    extra_col, extra_score = ColumnNormalizer.match_column("Remarks")
+    assert extra_col is None
+    assert extra_score == 0.0
+
+
+def test_column_matching_handles_grouped_complex_sections():
+    grouped_headers = [
+        "Student & Academic Details - S. No.",
+        "Student & Academic Details - Roll No / Scholar ID",
+        "Student & Academic Details - Student Name",
+        "Student & Academic Details - Programme",
+        "Student & Academic Details - Branch / Dept.",
+        "Recruitment / Offer Details - Company / Employer",
+        "Recruitment / Offer Details - Job Profile / Designation",
+        "Recruitment / Offer Details - Offer Status",
+        "Compensation Details - CTC (LPA)",
+        "Status & Follow-up - Student Opted Out?",
+    ]
+
+    expected = [
+        (None, 0.0),
+        ("student_identifier", 0.75),
+        ("student_name", 0.85),
+        ("programme", 0.85),
+        ("department", 0.85),
+        ("company_name", 0.80),
+        (None, 0.0),
+        ("placement_status", 0.80),
+        ("package_value", 0.80),
+        (None, 0.0),
+    ]
+
+    for header, (expected_field, minimum_score) in zip(grouped_headers, expected):
+        field, score = ColumnNormalizer.match_column(header)
+        assert field == expected_field
+        if expected_field is None:
+            assert score == 0.0
+        else:
+            assert score >= minimum_score
+
+
 def test_package_normalization():
     # "8 LPA" -> 800000.0
     val1, _ = ValueNormalizer.normalize_package("8 LPA")

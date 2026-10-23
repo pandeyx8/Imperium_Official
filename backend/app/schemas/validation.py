@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +10,9 @@ class ValidationIssueItem(BaseModel):
     field: str | None = Field(default=None, description="Affected field if applicable")
     affected_records: int = Field(description="Number of affected records")
     message: str = Field(description="Human-readable explanation")
+    sheet_name: str | None = Field(default=None, description="Affected sheet name")
+    affected_rows: list[int] = Field(default_factory=list, description="List of affected row indices")
+    sample_details: list[dict[str, Any]] = Field(default_factory=list, description="Sample issues with original/normalized values")
 
 
 class FieldCoverageItem(BaseModel):

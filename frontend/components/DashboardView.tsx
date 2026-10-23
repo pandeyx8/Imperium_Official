@@ -5,7 +5,10 @@ import {
   AnalysisResultsResponse,
   DepartmentMetric,
   RecruiterMetric,
+  getExportExcelUrl,
+  getExportPdfUrl,
 } from "../lib/api";
+import { ExecutiveNarrativeCard } from "./ExecutiveNarrativeCard";
 import {
   Users,
   Award,
@@ -17,6 +20,7 @@ import {
   Sparkles,
   Download,
   RotateCcw,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -90,26 +94,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={getExportPdfUrl(results.analysis_id)}
+            download
+            className="flex items-center space-x-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/20 hover:text-white transition"
+          >
+            <Download className="h-3.5 w-3.5 text-indigo-400" />
+            <span>Export PDF</span>
+          </a>
+
+          <a
+            href={getExportExcelUrl(results.analysis_id)}
+            download
+            className="flex items-center space-x-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 hover:text-white transition"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Export Excel</span>
+          </a>
+
           <button
             type="button"
             onClick={onReset}
-            className="flex items-center space-x-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            className="flex items-center space-x-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Analyze New Dataset</span>
+            <span>New Dataset</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenAdvisorModal}
-            className="flex items-center space-x-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 transition"
+            className="flex items-center space-x-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 transition"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Institutional Report</span>
+            <span>TPO Advisor</span>
           </button>
         </div>
       </div>
+
+      {/* AI Qualitative Narrative Synthesis Card */}
+      <ExecutiveNarrativeCard analysisId={results.analysis_id} />
 
       {/* 5 Top KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

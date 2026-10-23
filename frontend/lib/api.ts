@@ -19,21 +19,39 @@ export interface UploadResponse {
 
 export interface DatasetColumnInfo {
   source_name: string;
+  reconstructed_name?: string | null;
   normalized_name: string;
   canonical_field: string | null;
   confidence_score: number;
   is_ambiguous: boolean;
   sample_values: (string | number | boolean | null)[];
+  inferred_type?: string | null;
+  profiling_info?: Record<string, any> | null;
+  match_evidence?: {
+    header_evidence?: string | null;
+    profile_evidence?: string[];
+    source?: string;
+    competing_candidates?: Array<{ canonical_field: string; score: number }>;
+    warnings?: string[];
+  } | null;
+  competing_candidates?: Array<{ canonical_field: string; score: number }>;
+  warnings?: string[];
 }
 
 export interface MappingResponse {
   analysis_id: string;
   sheet_name: string;
-  total_columns: number;
-  mapped_columns_count: number;
-  is_valid: boolean;
+  sheet_classification?: string | null;
+  total_columns?: number;
+  column_count?: number;
+  row_count?: number;
+  header_row_index?: number;
+  mapped_columns_count?: number;
+  is_valid?: boolean;
   columns: DatasetColumnInfo[];
-  canonical_fields: string[];
+  canonical_options?: Record<string, string>;
+  canonical_fields?: string[];
+  institution_profile_applied?: string | null;
 }
 
 export interface JobStatusResponse {
@@ -175,6 +193,17 @@ export interface LeadResponse {
   message: string;
 }
 
+export interface NarrativeInsightsResponse {
+  analysis_id: string;
+  executive_summary: string;
+  institutional_strengths: string[];
+  vulnerability_areas: string[];
+  strategic_recommendations: string[];
+  provider_used: string;
+  generated_at: string;
+  disclaimer: string;
+}
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export async function checkBackendHealth(): Promise<{
@@ -242,12 +271,21 @@ export async function getColumnMapping(analysisId: string, sheetName?: string): 
 export async function saveColumnMapping(
   analysisId: string,
   mappings: Record<string, string | null>,
-  sheetName?: string
-): Promise<MappingResponse> {
+  sheetName?: string,
+  institutionName?: string,
+  saveAsProfile?: boolean,
+  profileName?: string
+): Promise<any> {
   const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/mapping`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sheet_name: sheetName, mappings }),
+    body: JSON.stringify({
+      sheet_name: sheetName,
+      mappings,
+      institution_name: institutionName,
+      save_as_profile: saveAsProfile,
+      profile_name: profileName,
+    }),
   });
 
   if (!response.ok) {
@@ -328,4 +366,26 @@ export async function submitInstitutionalLead(payload: LeadCreateRequest): Promi
   }
 
   return response.json();
+}
+
+export async function getAnalysisNarrative(analysisId: string): Promise<NarrativeInsightsResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/narrative`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to generate narrative insights");
+  }
+
+  return response.json();
+}
+
+export function getExportPdfUrl(analysisId: string): string {
+  return `${API_BASE_URL}/api/v1/analyses/${analysisId}/export/pdf`;
+}
+
+export function getExportExcelUrl(analysisId: string): string {
+  return `${API_BASE_URL}/api/v1/analyses/${analysisId}/export/excel`;
 }

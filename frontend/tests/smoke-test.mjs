@@ -27,6 +27,7 @@ const criticalFiles = [
   "components/DashboardView.tsx",
   "components/DetailedAnalysisTabs.tsx",
   "components/LeadCaptureModal.tsx",
+  "components/ExecutiveNarrativeCard.tsx",
 ];
 
 for (const relPath of criticalFiles) {

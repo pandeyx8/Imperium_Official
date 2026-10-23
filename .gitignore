@@ -19,6 +19,11 @@ __pycache__/
 htmlcov/
 .ruff_cache/
 
+# Runtime artifacts
+uploads/
+backend/uploads/
+*.tsbuildinfo
+
 # Environment and Secrets
 .env
 .env.local

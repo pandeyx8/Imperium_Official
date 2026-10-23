@@ -49,11 +49,16 @@ async def get_analysis_validation(
             detail="No parsed records found for this analysis. Please complete column mapping first.",
         )
 
-    # Extract normalized records
+    # Extract normalized and raw records
     normalized_records = [r.normalized_data for r in primary_dataset.records if r.normalized_data]
+    raw_records = [r.raw_data for r in primary_dataset.records if r.raw_data]
 
     # Run validation engine
-    validation_res = DataQualityValidator.validate_records(normalized_records)
+    validation_res = DataQualityValidator.validate_records(
+        records=normalized_records,
+        raw_records=raw_records,
+        sheet_name=primary_dataset.sheet_name,
+    )
 
     # Persist validation issues to database: delete old issues and insert current
     del_query = select(ValidationIssue).where(ValidationIssue.analysis_id == analysis.id)
@@ -71,6 +76,11 @@ async def get_analysis_validation(
             field_name=issue.get("field"),
             affected_records=issue["affected_records"],
             message=issue["message"],
+            details={
+                "sheet_name": issue.get("sheet_name"),
+                "affected_rows": issue.get("affected_rows", []),
+                "sample_details": issue.get("sample_details", []),
+            },
         )
         db.add(issue_model)
 
@@ -88,6 +98,9 @@ async def get_analysis_validation(
             field=i.get("field"),
             affected_records=i["affected_records"],
             message=i["message"],
+            sheet_name=i.get("sheet_name"),
+            affected_rows=i.get("affected_rows", []),
+            sample_details=i.get("sample_details", []),
         )
         for i in validation_res.issues
     ]

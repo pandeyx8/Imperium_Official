@@ -163,6 +163,7 @@ class Dataset(Base):
     )
     sheet_name: Mapped[str] = mapped_column(String(255), nullable=False, default="Sheet1")
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    sheet_classification: Mapped[str | None] = mapped_column(String(64), nullable=True, default="STUDENT_PLACEMENTS")
     row_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     column_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     header_row_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -188,13 +189,31 @@ class DatasetColumn(Base):
         index=True,
     )
     source_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    reconstructed_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     normalized_name: Mapped[str] = mapped_column(String(255), nullable=False)
     canonical_field: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     confidence_score: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     is_ambiguous: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sample_values: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=list)
+    profiling_info: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=dict)
+    match_evidence: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=dict)
 
     dataset: Mapped["Dataset"] = relationship("Dataset", back_populates="columns")
+
+
+class MappingProfile(Base):
+    __tablename__ = "mapping_profiles"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    institution_name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    profile_name: Mapped[str] = mapped_column(String(255), nullable=False, default="Default")
+    column_mappings: Mapped[Any] = mapped_column(JSONB, nullable=False, default=dict)
+    department_aliases: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=dict)
+    salary_unit_conventions: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+    )
 
 
 class DatasetRecord(Base):
@@ -234,6 +253,7 @@ class ValidationIssue(Base):
     field_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     affected_records: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    details: Mapped[Any | None] = mapped_column(JSONB, nullable=True, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
 
     analysis: Mapped["Analysis"] = relationship("Analysis", back_populates="validation_issues")

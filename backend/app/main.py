@@ -1,27 +1,35 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 try:
+    from app.api.exports import router as exports_router
     from app.api.health import router as health_router
     from app.api.jobs import router as jobs_router
     from app.api.leads import router as leads_router
     from app.api.mapping import router as mapping_router
+    from app.api.narrative import router as narrative_router
     from app.api.results import router as results_router
     from app.api.uploads import router as uploads_router
     from app.api.validation import router as validation_router
     from app.core.config import settings
+    from app.core.limiter import limiter
     from app.core.logging import logger
 except ImportError:
+    from backend.app.api.exports import router as exports_router
     from backend.app.api.health import router as health_router
     from backend.app.api.jobs import router as jobs_router
     from backend.app.api.leads import router as leads_router
     from backend.app.api.mapping import router as mapping_router
+    from backend.app.api.narrative import router as narrative_router
     from backend.app.api.results import router as results_router
     from backend.app.api.uploads import router as uploads_router
     from backend.app.api.validation import router as validation_router
     from backend.app.core.config import settings
+    from backend.app.core.limiter import limiter
     from backend.app.core.logging import logger
 
 
@@ -43,6 +51,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Attach rate limiter
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 # Set up CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -51,6 +63,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Security headers middleware
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response: Response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    return response
 
 # Register health check routes at root (standard for container orchestrators)
 app.include_router(health_router)
@@ -63,6 +86,8 @@ app.include_router(validation_router, prefix=settings.API_V1_STR)
 app.include_router(results_router, prefix=settings.API_V1_STR)
 app.include_router(jobs_router, prefix=settings.API_V1_STR)
 app.include_router(leads_router, prefix=settings.API_V1_STR)
+app.include_router(narrative_router, prefix=settings.API_V1_STR)
+app.include_router(exports_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { startProcessingJob, getJobStatus, JobStatusResponse } from "../lib/api";
 import { CheckCircle2, Clock, AlertCircle, Sparkles, RefreshCw } from "lucide-react";
 
@@ -27,6 +27,7 @@ export const ProcessingScreen: React.FC<ProcessingScreenProps> = ({
 }) => {
   const [jobStatus, setJobStatus] = useState<JobStatusResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const hasTriggeredRef = useRef(false);
 
   useEffect(() => {
     let isSubscribed = true;
@@ -34,10 +35,13 @@ export const ProcessingScreen: React.FC<ProcessingScreenProps> = ({
 
     const initiateAndPoll = async () => {
       try {
-        // Kick off asynchronous job if not already running
-        await startProcessingJob(analysisId).catch(() => {
-          // May already have been started; polling will pick it up
-        });
+        // Kick off asynchronous job if not already running (guarded against React StrictMode double mounts)
+        if (!hasTriggeredRef.current) {
+          hasTriggeredRef.current = true;
+          await startProcessingJob(analysisId).catch(() => {
+            // May already have been started; polling will pick it up
+          });
+        }
 
         const checkStatus = async () => {
           try {
