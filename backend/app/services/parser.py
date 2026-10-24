@@ -20,8 +20,8 @@ try:
     from app.core.logging import logger
     from app.services.profiler import ColumnProfile, DataProfiler
 except ImportError:
-    from backend.app.core.logging import logger
-    from backend.app.services.profiler import ColumnProfile, DataProfiler
+    from app.core.logging import logger
+    from app.services.profiler import ColumnProfile, DataProfiler
 
 PLACEMENT_KEYWORDS = {
     "placement",

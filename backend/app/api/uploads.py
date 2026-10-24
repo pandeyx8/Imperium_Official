@@ -12,13 +12,13 @@ try:
     from app.schemas.upload import UploadResponse
     from app.services.storage import storage_service
 except ImportError:
-    from backend.app.core.config import settings
-    from backend.app.core.database import get_db
-    from backend.app.core.limiter import limiter
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
-    from backend.app.schemas.upload import UploadResponse
-    from backend.app.services.storage import storage_service
+    from app.core.config import settings
+    from app.core.database import get_db
+    from app.core.limiter import limiter
+    from app.core.logging import logger
+    from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
+    from app.schemas.upload import UploadResponse
+    from app.services.storage import storage_service
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
 

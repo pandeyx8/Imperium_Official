@@ -18,7 +18,7 @@ from typing import Any
 try:
     from app.models.analysis import IssueSeverity
 except ImportError:
-    from backend.app.models.analysis import IssueSeverity
+    from app.models.analysis import IssueSeverity
 
 
 class ValidationResult:

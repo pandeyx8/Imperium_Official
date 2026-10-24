@@ -17,7 +17,7 @@ try:
     )
     from app.services.normalizer import ValueNormalizer
 except ImportError:
-    from backend.app.schemas.results import (
+    from app.schemas.results import (
         AnalysisResultsResponse,
         AnomalyItem,
         DepartmentMetric,
@@ -28,7 +28,7 @@ except ImportError:
         TopRecruiterItem,
         TrendAnalysisResult,
     )
-    from backend.app.services.normalizer import ValueNormalizer
+    from app.services.normalizer import ValueNormalizer
 
 
 class PlacementAnalyzer:

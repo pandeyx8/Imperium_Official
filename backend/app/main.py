@@ -19,18 +19,18 @@ try:
     from app.core.limiter import limiter
     from app.core.logging import logger
 except ImportError:
-    from backend.app.api.exports import router as exports_router
-    from backend.app.api.health import router as health_router
-    from backend.app.api.jobs import router as jobs_router
-    from backend.app.api.leads import router as leads_router
-    from backend.app.api.mapping import router as mapping_router
-    from backend.app.api.narrative import router as narrative_router
-    from backend.app.api.results import router as results_router
-    from backend.app.api.uploads import router as uploads_router
-    from backend.app.api.validation import router as validation_router
-    from backend.app.core.config import settings
-    from backend.app.core.limiter import limiter
-    from backend.app.core.logging import logger
+    from app.api.exports import router as exports_router
+    from app.api.health import router as health_router
+    from app.api.jobs import router as jobs_router
+    from app.api.leads import router as leads_router
+    from app.api.mapping import router as mapping_router
+    from app.api.narrative import router as narrative_router
+    from app.api.results import router as results_router
+    from app.api.uploads import router as uploads_router
+    from app.api.validation import router as validation_router
+    from app.core.config import settings
+    from app.core.limiter import limiter
+    from app.core.logging import logger
 
 
 @asynccontextmanager

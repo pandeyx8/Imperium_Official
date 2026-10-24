@@ -7,8 +7,8 @@ try:
     from app.core.config import settings
     from app.core.logging import logger
 except ImportError:
-    from backend.app.core.config import settings
-    from backend.app.core.logging import logger
+    from app.core.config import settings
+    from app.core.logging import logger
 
 
 async def ensure_database_exists() -> bool:

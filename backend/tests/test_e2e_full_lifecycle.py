@@ -9,7 +9,7 @@ from httpx import ASGITransport, AsyncClient
 try:
     from app.main import app
 except ImportError:
-    from backend.app.main import app
+    from app.main import app
 
 TEST_DATA_DIR = Path(__file__).parent / "data"
 

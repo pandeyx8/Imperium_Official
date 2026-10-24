@@ -17,9 +17,9 @@ try:
     from app.core.logging import logger
     from app.models.analysis import MappingProfile
 except ImportError:
-    from backend.app.core.database import async_session_maker
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import MappingProfile
+    from app.core.database import async_session_maker
+    from app.core.logging import logger
+    from app.models.analysis import MappingProfile
 
 
 class MappingProfileService:

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 try:
     from app.core.database import Base
 except ImportError:
-    from backend.app.core.database import Base
+    from app.core.database import Base
 
 
 class AnalysisStatus(str, enum.Enum):

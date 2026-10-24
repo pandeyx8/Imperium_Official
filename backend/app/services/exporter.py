@@ -14,8 +14,8 @@ try:
     from app.schemas.narrative import NarrativeInsightsResponse
     from app.schemas.results import AnalysisResultsResponse
 except ImportError:
-    from backend.app.schemas.narrative import NarrativeInsightsResponse
-    from backend.app.schemas.results import AnalysisResultsResponse
+    from app.schemas.narrative import NarrativeInsightsResponse
+    from app.schemas.results import AnalysisResultsResponse
 
 
 def _format_inr(val: float | None) -> str:

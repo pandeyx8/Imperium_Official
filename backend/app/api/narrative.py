@@ -13,12 +13,12 @@ try:
     from app.services.analyzer import PlacementAnalyzer
     from app.services.narrative import NarrativeEngine
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.core.limiter import limiter
-    from backend.app.models.analysis import Analysis, Dataset
-    from backend.app.schemas.narrative import NarrativeInsightsResponse
-    from backend.app.services.analyzer import PlacementAnalyzer
-    from backend.app.services.narrative import NarrativeEngine
+    from app.core.database import get_db
+    from app.core.limiter import limiter
+    from app.models.analysis import Analysis, Dataset
+    from app.schemas.narrative import NarrativeInsightsResponse
+    from app.services.analyzer import PlacementAnalyzer
+    from app.services.narrative import NarrativeEngine
 
 router = APIRouter(prefix="/analyses", tags=["AI Executive Narrative"])
 

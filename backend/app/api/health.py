@@ -5,9 +5,9 @@ try:
     from app.core.database import check_database_connection
     from app.schemas.health import HealthResponse, ReadyResponse
 except ImportError:
-    from backend.app.core.config import settings
-    from backend.app.core.database import check_database_connection
-    from backend.app.schemas.health import HealthResponse, ReadyResponse
+    from app.core.config import settings
+    from app.core.database import check_database_connection
+    from app.schemas.health import HealthResponse, ReadyResponse
 
 router = APIRouter(tags=["Health"])
 

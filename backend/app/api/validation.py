@@ -11,10 +11,10 @@ try:
     from app.schemas.validation import FieldCoverageItem, ValidationIssueItem, ValidationSummaryResponse
     from app.services.validator import DataQualityValidator
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.models.analysis import Analysis, Dataset, IssueSeverity, ValidationIssue
-    from backend.app.schemas.validation import FieldCoverageItem, ValidationIssueItem, ValidationSummaryResponse
-    from backend.app.services.validator import DataQualityValidator
+    from app.core.database import get_db
+    from app.models.analysis import Analysis, Dataset, IssueSeverity, ValidationIssue
+    from app.schemas.validation import FieldCoverageItem, ValidationIssueItem, ValidationSummaryResponse
+    from app.services.validator import DataQualityValidator
 
 router = APIRouter(prefix="/analyses", tags=["Validation"])
 

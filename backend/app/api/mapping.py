@@ -30,28 +30,28 @@ try:
     from app.services.parser import SpreadsheetParser
     from app.services.storage import storage_service
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import (
+    from app.core.database import get_db
+    from app.core.logging import logger
+    from app.models.analysis import (
         Analysis,
         AnalysisStatus,
         Dataset,
         DatasetColumn,
         DatasetRecord,
     )
-    from backend.app.schemas.mapping import (
+    from app.schemas.mapping import (
         ColumnMappingItem,
         MappingResponse,
         SaveMappingRequest,
         SaveMappingResponse,
     )
-    from backend.app.services.normalizer import (
+    from app.services.normalizer import (
         CANONICAL_FIELDS,
         ColumnNormalizer,
         DatasetProcessor,
     )
-    from backend.app.services.parser import SpreadsheetParser
-    from backend.app.services.storage import storage_service
+    from app.services.parser import SpreadsheetParser
+    from app.services.storage import storage_service
 
 router = APIRouter(prefix="/analyses", tags=["Mapping"])
 

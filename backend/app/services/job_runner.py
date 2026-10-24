@@ -25,9 +25,9 @@ try:
     from app.services.storage import storage_service
     from app.services.validator import DataQualityValidator
 except ImportError:
-    from backend.app.core.database import async_session_maker
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import (
+    from app.core.database import async_session_maker
+    from app.core.logging import logger
+    from app.models.analysis import (
         Analysis,
         AnalysisJob,
         AnalysisStatus,
@@ -38,11 +38,11 @@ except ImportError:
         JobStatus,
         ValidationIssue,
     )
-    from backend.app.services.analyzer import PlacementAnalyzer
-    from backend.app.services.normalizer import ColumnNormalizer, DatasetProcessor
-    from backend.app.services.parser import SpreadsheetParser
-    from backend.app.services.storage import storage_service
-    from backend.app.services.validator import DataQualityValidator
+    from app.services.analyzer import PlacementAnalyzer
+    from app.services.normalizer import ColumnNormalizer, DatasetProcessor
+    from app.services.parser import SpreadsheetParser
+    from app.services.storage import storage_service
+    from app.services.validator import DataQualityValidator
 
 
 async def _update_job_stage(

@@ -4,7 +4,7 @@ import sys
 try:
     from app.core.config import settings
 except ImportError:
-    from backend.app.core.config import settings
+    from app.core.config import settings
 
 
 def setup_logging() -> logging.Logger:

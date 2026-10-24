@@ -13,11 +13,11 @@ try:
     from app.schemas.job import JobStatusResponse, StartJobResponse
     from app.services.job_runner import run_analysis_pipeline
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import Analysis, AnalysisJob, AnalysisStatus, JobStatus
-    from backend.app.schemas.job import JobStatusResponse, StartJobResponse
-    from backend.app.services.job_runner import run_analysis_pipeline
+    from app.core.database import get_db
+    from app.core.logging import logger
+    from app.models.analysis import Analysis, AnalysisJob, AnalysisStatus, JobStatus
+    from app.schemas.job import JobStatusResponse, StartJobResponse
+    from app.services.job_runner import run_analysis_pipeline
 
 router = APIRouter(prefix="/analyses", tags=["Processing Jobs"])
 

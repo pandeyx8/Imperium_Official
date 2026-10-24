@@ -6,9 +6,9 @@ try:
     from app.services.analyzer import PlacementAnalyzer
     from app.services.narrative import NarrativeEngine
 except ImportError:
-    from backend.app.main import app
-    from backend.app.services.analyzer import PlacementAnalyzer
-    from backend.app.services.narrative import NarrativeEngine
+    from app.main import app
+    from app.services.analyzer import PlacementAnalyzer
+    from app.services.narrative import NarrativeEngine
 
 
 @pytest.mark.asyncio

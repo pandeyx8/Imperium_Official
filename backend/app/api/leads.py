@@ -7,10 +7,10 @@ try:
     from app.models.analysis import Lead
     from app.schemas.lead import LeadCreateRequest, LeadResponse
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.core.logging import logger
-    from backend.app.models.analysis import Lead
-    from backend.app.schemas.lead import LeadCreateRequest, LeadResponse
+    from app.core.database import get_db
+    from app.core.logging import logger
+    from app.models.analysis import Lead
+    from app.schemas.lead import LeadCreateRequest, LeadResponse
 
 router = APIRouter(prefix="/leads", tags=["Institutional Leads"])
 

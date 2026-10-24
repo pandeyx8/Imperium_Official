@@ -14,9 +14,9 @@ try:
         RecruiterMetric,
     )
 except ImportError:
-    from backend.app.core.logging import logger
-    from backend.app.schemas.narrative import NarrativeInsightsResponse
-    from backend.app.schemas.results import (
+    from app.core.logging import logger
+    from app.schemas.narrative import NarrativeInsightsResponse
+    from app.schemas.results import (
         AnalysisResultsResponse,
         AnomalyItem,
         DepartmentMetric,

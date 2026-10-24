@@ -17,16 +17,16 @@ try:
     )
     from app.services.analyzer import PlacementAnalyzer
 except ImportError:
-    from backend.app.core.database import get_db
-    from backend.app.models.analysis import Analysis, Dataset
-    from backend.app.schemas.results import (
+    from app.core.database import get_db
+    from app.models.analysis import Analysis, Dataset
+    from app.schemas.results import (
         AnalysisResultsResponse,
         AnomalyItem,
         DepartmentMetric,
         OverviewKPIs,
         RecruiterMetric,
     )
-    from backend.app.services.analyzer import PlacementAnalyzer
+    from app.services.analyzer import PlacementAnalyzer
 
 router = APIRouter(prefix="/analyses", tags=["Results"])
 
