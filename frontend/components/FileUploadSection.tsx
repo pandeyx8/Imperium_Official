@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { UploadCloud, FileSpreadsheet, Sparkles, Shield, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
+import { UploadCloud, Sparkles, Shield, AlertCircle } from "lucide-react";
 import { uploadSpreadsheet, UploadResponse } from "../lib/api";
 
 interface FileUploadSectionProps {
@@ -25,8 +25,8 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
 
     // Validate extension
     const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
-    if (![".xlsx", ".xls", ".csv"].includes(ext)) {
-      setErrorMessage("Unsupported file format. Please upload an Excel (.xlsx, .xls) or CSV (.csv) spreadsheet.");
+    if (![".xlsx", ".csv"].includes(ext)) {
+      setErrorMessage("Unsupported file format. Please upload an Excel (.xlsx) or CSV (.csv) spreadsheet.");
       return;
     }
 
@@ -58,37 +58,6 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
-  };
-
-  // Preset sample generator
-  const triggerCleanSample = () => {
-    const csvContent =
-      "Roll No,Student Name,Department,Company Name,Package,Placement Status\n" +
-      "CS2001,Aarav Sharma,CSE,Google,1800000,Placed\n" +
-      "CS2002,Ananya Verma,CSE,Microsoft,1600000,Placed\n" +
-      "EC2001,Rohan Patel,ECE,Qualcomm,1400000,Placed\n" +
-      "EC2002,Pooja Reddy,ECE,TCS,450000,Placed\n" +
-      "ME2001,Vikas Singh,MECH,Tata Motors,650000,Placed\n" +
-      "CS2003,Deepak Kumar,CSE,,,Not Placed\n";
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const sampleFile = new File([blob], "university_placement_sample_clean.csv", { type: "text/csv" });
-    handleFileProcess(sampleFile);
-  };
-
-  const triggerMessySample = () => {
-    const csvContent =
-      "Scholar ID,Candidate Full Name,Branch,Organization,CTC Offered,Offer Status\n" +
-      "19101,Aditi Rao,Computer Engineering,Amazon,22 LPA,Selected\n" +
-      "19102,Siddharth Jain,Computer Engineering,Amazon,22 LPA,Selected\n" +
-      "19103,Nisha Gupta,Electronics,Infosys,4.5 Lacs,Placed\n" +
-      "19104,Rahul Nair,Mechanical,L&T,600000,Placed\n" +
-      "19105,Sneha Pillai,Electronics,Wipro,3.8 LPA,Placed\n" +
-      "19106,Manish Tiwari,Civil,,0,Unplaced\n";
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const sampleFile = new File([blob], "messy_realworld_format.csv", { type: "text/csv" });
-    handleFileProcess(sampleFile);
   };
 
   return (
@@ -123,7 +92,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
         <input
           ref={fileInputRef}
           type="file"
-          accept=".xlsx,.xls,.csv"
+          accept=".xlsx,.csv"
           className="hidden"
           onChange={(e) => {
             if (e.target.files && e.target.files[0]) {
@@ -140,7 +109,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
           {isUploading ? "Reading and Validating Workbook..." : "Drop your placement file here, or browse"}
         </h3>
         <p className="mt-1 text-xs text-slate-400">
-          Supports .xlsx, .xls, and .csv files up to 50MB (Multi-sheet workbooks automatically detected)
+          Supports .xlsx and .csv files up to 50MB (Multi-sheet workbooks automatically detected)
         </p>
 
         {isUploading && (
@@ -158,62 +127,6 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
           <span className="text-xs font-medium">{errorMessage}</span>
         </div>
       )}
-
-      {/* 1-Click Interactive Demo Buttons */}
-      <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Or test instantly with pre-built university datasets
-          </span>
-          <span className="text-[11px] text-slate-500">No file download required</span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={triggerCleanSample}
-            disabled={isUploading}
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-800/40 p-3.5 text-left transition hover:border-indigo-500/40 hover:bg-slate-800/80 group"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
-                <FileSpreadsheet className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-white group-hover:text-indigo-300">
-                  Standard Batch (Clean)
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  Standard roll numbers, salaries in INR numeric, 83.3% placement rate
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition" />
-          </button>
-
-          <button
-            type="button"
-            onClick={triggerMessySample}
-            disabled={isUploading}
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-800/40 p-3.5 text-left transition hover:border-indigo-500/40 hover:bg-slate-800/80 group"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 ring-1 ring-indigo-500/20">
-                <FileSpreadsheet className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-white group-hover:text-indigo-300">
-                  Real-World Messy Format
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  Varied column headers, "22 LPA", "4.5 Lacs", mixed status tokens
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition" />
-          </button>
-        </div>
-      </div>
 
       {/* Privacy & Determinism Guarantee Card */}
       <div className="mt-8 flex items-start space-x-3 rounded-2xl border border-slate-800/80 bg-slate-900/30 p-4">

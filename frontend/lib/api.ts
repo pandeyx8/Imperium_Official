@@ -146,31 +146,31 @@ export interface AnalysisResultsResponse {
   kpis: OverviewKPIs;
   departments: DepartmentMetric[];
   recruiters: RecruiterMetric[];
-  trend: TrendAnalysisResult;
-  missing_data: MissingDataField[];
+  trend_analysis: TrendAnalysisResult;
+  missing_data_summary: MissingDataField[];
   anomalies: AnomalyItem[];
 }
 
 export interface ValidationIssueItem {
-  id: string;
   severity: "INFO" | "WARNING" | "ERROR";
   type: string;
   field?: string | null;
   affected_records: number;
   message: string;
-}
-
-export interface ValidationSummary {
-  total_issues: number;
-  errors_count: number;
-  warnings_count: number;
-  info_count: number;
+  sheet_name?: string | null;
+  affected_rows?: number[];
+  sample_details?: Record<string, unknown>[];
 }
 
 export interface ValidationResponse {
   analysis_id: string;
-  summary: ValidationSummary;
+  has_blocking_errors: boolean;
+  total_issues: number;
+  error_count: number;
+  warning_count: number;
+  info_count: number;
   issues: ValidationIssueItem[];
+  field_coverage: MissingDataField[];
 }
 
 export interface LeadCreateRequest {

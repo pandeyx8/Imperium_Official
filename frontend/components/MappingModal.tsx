@@ -103,7 +103,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
   initialPrimarySheet,
   onConfirmSuccess,
 }) => {
-  const [selectedSheet, setSelectedSheet] = useState<string>(initialPrimarySheet);
+  const selectedSheet = initialPrimarySheet;
   const [mappingData, setMappingData] = useState<MappingResponse | null>(null);
   const [columnOverrides, setColumnOverrides] = useState<Record<string, string | null>>({});
   const [saveAsProfile, setSaveAsProfile] = useState<boolean>(false);
@@ -279,27 +279,13 @@ export const MappingModal: React.FC<MappingModalProps> = ({
         </div>
       )}
 
-      {/* Multi-sheet selection tabs if > 1 sheet */}
-      {sheetNames.length > 1 && (
-        <div className="mt-4 flex items-center space-x-2 overflow-x-auto pb-2">
-          <span className="text-xs font-medium text-slate-400 mr-2">Worksheet:</span>
-          {sheetNames.map((sheet) => (
-            <button
-              key={sheet}
-              type="button"
-              onClick={() => setSelectedSheet(sheet)}
-              className={`flex items-center space-x-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                selectedSheet === sheet
-                  ? "bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40"
-                  : "bg-slate-900 text-slate-400 hover:bg-slate-800"
-              }`}
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              <span>{sheet}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="mt-4 flex items-center space-x-2 rounded-xl bg-slate-900/50 p-3 text-xs text-slate-400 ring-1 ring-slate-800">
+        <FileSpreadsheet className="h-4 w-4 shrink-0 text-indigo-400" />
+        <span>
+          Mapping the primary worksheet: <strong className="text-slate-200">{selectedSheet}</strong>.
+          Other worksheets are detected and excluded from the student-level calculation to prevent double-counting summary tables.
+        </span>
+      </div>
 
       {errorMessage && (
         <div className="mt-4 flex items-center space-x-2 rounded-xl bg-rose-500/10 p-3 text-rose-300 ring-1 ring-rose-500/20 text-xs">

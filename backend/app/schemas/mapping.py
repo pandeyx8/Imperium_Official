@@ -35,6 +35,7 @@ class MappingResponse(BaseModel):
 class SaveMappingRequest(BaseModel):
     # Mapping of source column name -> canonical field name (or None if unmapped)
     mappings: dict[str, str | None]
+    sheet_name: str | None = None
     institution_name: str | None = None
     save_as_profile: bool = False
     profile_name: str | None = None

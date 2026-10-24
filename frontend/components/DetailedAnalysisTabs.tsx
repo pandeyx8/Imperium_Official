@@ -225,7 +225,9 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
       {/* Tab 3: Trends */}
       {activeTab === "trends" && (
         <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl">
-          {results.trend && results.trend.is_available && results.trend.periods.length > 1 ? (
+          {results.trend_analysis &&
+          results.trend_analysis.is_available &&
+          results.trend_analysis.periods.length > 1 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[11px]">
@@ -239,7 +241,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-mono">
-                  {results.trend.periods.map((p) => (
+                  {results.trend_analysis.periods.map((p) => (
                     <tr key={p.period} className="hover:bg-slate-800/30">
                       <td className="px-4 py-3 font-semibold text-white">{p.period}</td>
                       <td className="px-4 py-3 text-slate-300">{p.total_students}</td>
@@ -259,7 +261,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                 Single Batch Dataset Detected
               </h4>
               <p className="mt-1 text-xs text-slate-400">
-                {results.trend?.reason ||
+                {results.trend_analysis?.reason ||
                   "The uploaded spreadsheet contains records from a single academic batch. Deterministic calculations do not fabricate multi-period trends without factual multi-year batch identifiers."}
               </p>
             </div>
@@ -274,7 +276,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
             <h3 className="text-sm font-semibold text-white mb-3">Field Data Completeness & Coverage</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {results.missing_data.map((f) => (
+              {results.missing_data_summary.map((f) => (
                 <div key={f.field} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-slate-200">{f.field}</span>
@@ -309,6 +311,52 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Validation and cleaning warnings */}
+          {validationData && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 className="text-sm font-semibold text-white">Validation & Cleaning Warnings</h3>
+                <span className="text-[11px] text-slate-400">
+                  {validationData.error_count} errors · {validationData.warning_count} warnings ·{" "}
+                  {validationData.info_count} notices
+                </span>
+              </div>
+              {validationData.issues.length === 0 ? (
+                <div className="flex items-center space-x-2 text-emerald-400 py-2 text-xs font-medium">
+                  <CheckCircle className="h-4 w-4" />
+                  <span>No validation issues were identified.</span>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {validationData.issues.map((issue, index) => (
+                    <div
+                      key={`${issue.type}-${issue.field || "dataset"}-${index}`}
+                      className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`font-semibold uppercase text-[10px] tracking-wider ${
+                            issue.severity === "ERROR"
+                              ? "text-rose-300"
+                              : issue.severity === "WARNING"
+                              ? "text-amber-300"
+                              : "text-cyan-300"
+                          }`}
+                        >
+                          {issue.severity}
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          {issue.affected_records} affected record{issue.affected_records === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-slate-300">{issue.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Anomaly Alerts List */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">

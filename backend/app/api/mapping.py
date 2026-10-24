@@ -49,6 +49,7 @@ except ImportError:
         CANONICAL_FIELDS,
         ColumnNormalizer,
         DatasetProcessor,
+        resolve_canonical_field,
     )
     from app.services.parser import SpreadsheetParser
     from app.services.storage import storage_service
@@ -126,8 +127,8 @@ async def get_or_create_mapping(
             if matched_profile:
                 college_profile_mappings = matched_profile.column_mappings
                 applied_profile_name = f"{matched_profile.institution_name} ({matched_profile.profile_name})"
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning(f"mapping_profile_lookup_failed analysis_id={analysis_id} error={exc}")
 
         # Generate column mappings with multi-signal evidence and confidence scoring
         seen_canonical: dict[str, list] = {}
@@ -256,20 +257,77 @@ async def update_column_mapping(
     primary_dataset = next((d for d in analysis.datasets if d.is_primary), None)
     if not primary_dataset:
         raise HTTPException(status_code=400, detail="No dataset parsed for this analysis yet.")
+    if payload.sheet_name and payload.sheet_name != primary_dataset.sheet_name:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Only the primary worksheet '{primary_dataset.sheet_name}' is currently "
+                "supported for mapping and analysis."
+            ),
+        )
 
     # Update columns
     user_mappings = payload.mappings
-    mapped_count = 0
+    resolved_mappings: dict[str, str | None] = {}
     for col in primary_dataset.columns:
         target = user_mappings.get(col.source_name)
         if target is None and col.reconstructed_name:
             target = user_mappings.get(col.reconstructed_name)
 
         if target is not None or (col.source_name in user_mappings) or (col.reconstructed_name in user_mappings):
-            col.canonical_field = resolve_canonical_field(target)
-            col.is_ambiguous = False
-            if col.canonical_field:
-                mapped_count += 1
+            resolved_mappings[col.source_name] = resolve_canonical_field(target)
+
+    mapped_fields: dict[str, list[str]] = {}
+    for source_name, target in resolved_mappings.items():
+        if target:
+            mapped_fields.setdefault(target, []).append(source_name)
+
+    duplicate_fields = {
+        field: columns for field, columns in mapped_fields.items() if len(columns) > 1
+    }
+    if duplicate_fields:
+        duplicate_summary = "; ".join(
+            f"{field}: {', '.join(columns)}" for field, columns in duplicate_fields.items()
+        )
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Each canonical field can be mapped from only one source column. "
+                f"Choose one column or set the others to Ignore. Conflicts: {duplicate_summary}"
+            ),
+        )
+
+    mapped_targets = set(mapped_fields)
+    if not {"student_name", "student_identifier"}.intersection(mapped_targets):
+        raise HTTPException(
+            status_code=400,
+            detail="Map at least one student identity field: Student Name or Student Identifier.",
+        )
+    if "placement_status" not in mapped_targets and not {
+        "package_value",
+        "company_name",
+    }.intersection(mapped_targets):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Map Placement Status, or map Package / CTC or Company / Recruiter "
+                "so placement status can be inferred from the records."
+            ),
+        )
+
+    mapped_count = 0
+    for col in primary_dataset.columns:
+        target = resolved_mappings.get(col.source_name)
+        col.canonical_field = target
+        col.is_ambiguous = False
+        if target:
+            mapped_count += 1
+
+    for columns in mapped_fields.values():
+        for col in primary_dataset.columns:
+            col.is_ambiguous = bool(
+                col.source_name in columns and len(columns) > 1
+            )
 
     # Save to reusable institutional mapping profile if requested or institution provided
     profile_saved = False
@@ -278,7 +336,7 @@ async def update_column_mapping(
             from app.services.mapping_profile import MappingProfileService
             inst_name = payload.institution_name or "Default Institution"
             prof_name = payload.profile_name or "Approved Profile"
-            valid_mappings = {k: v for k, v in user_mappings.items() if v}
+            valid_mappings = {k: v for k, v in resolved_mappings.items() if v}
             await MappingProfileService.save_profile(
                 db=db,
                 institution_name=inst_name,
@@ -295,9 +353,9 @@ async def update_column_mapping(
     parsed_wb = SpreadsheetParser.parse_file(latest_file.original_filename, file_bytes)
 
     col_mapping_dict = {
-        (c.reconstructed_name or c.source_name): c.canonical_field for c in primary_dataset.columns
+        (c.reconstructed_name or c.source_name): c.canonical_field
+        for c in primary_dataset.columns
     }
-    # Also include source_name if different
     for c in primary_dataset.columns:
         if c.source_name not in col_mapping_dict:
             col_mapping_dict[c.source_name] = c.canonical_field
