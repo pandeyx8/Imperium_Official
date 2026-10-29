@@ -55,6 +55,30 @@ def test_detect_duplicates():
     assert "REG101" in issues[0]["message"]
 
 
+def test_identical_name_with_distinct_roll_numbers_is_not_duplicate():
+    records = [
+        {"student_identifier": "REG101", "student_name": "Amit", "department": "CSE"},
+        {"student_identifier": "REG102", "student_name": "Amit", "department": "CSE"},
+    ]
+
+    issues = DataQualityValidator.detect_duplicates(records)
+
+    assert issues == []
+
+
+def test_identical_name_without_roll_numbers_is_duplicate_candidate():
+    records = [
+        {"student_name": "Amit", "department": "CSE"},
+        {"student_name": "Amit", "department": "CSE"},
+    ]
+
+    issues = DataQualityValidator.detect_duplicates(records)
+
+    assert len(issues) == 1
+    assert issues[0]["type"] == "duplicate_names"
+    assert issues[0]["affected_rows"] == [1, 2]
+
+
 def test_detect_inconsistencies():
     records = [
         # Placed with no company

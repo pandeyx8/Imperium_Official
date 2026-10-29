@@ -124,21 +124,73 @@ npm test
 
 ---
 
-## 7. Master Roadmap & Completed Phases
+## 7. Data Assumptions
 
-- [x] **Phase 0**: Architecture & Monorepo Foundation
-- [x] **Phase 1**: PostgreSQL Schema & Alembic Async Migrations
-- [x] **Phase 2**: File Storage Abstraction & Upload Engine
-- [x] **Phase 3**: Spreadsheet Parsing & Structure Detection
-- [x] **Phase 4**: Column Mapping Heuristics & Canonical Normalization
-- [x] **Phase 5**: Quality Audit & Anomaly Detection Engine
-- [x] **Phase 6**: Deterministic Placement Analysis Engine (PRD §43)
-- [x] **Phase 7**: Background 7-Stage Asynchronous Pipeline
-- [x] **Phase 8**: REST API Completion & Institutional Lead Capture
-- [x] **Phase 9**: Next.js 14 Interactive Web Application & Stepper
-- [x] **Phase 10**: AI Executive Narrative Insights & Guardrails
-- [x] **Phase 11**: Accreditation Multi-Format Exports (PDF & Excel)
-- [x] **Phase 12**: Security Hardening, Rate Limiting & Zero PII Leakage Audit
-- [x] **Phase 13**: Multi-Stage Containerization & Unified Docker Compose
-- [x] **Phase 14**: Automated End-to-End Lifecycle & Real-World Stress Testing
-- [x] **Phase 15**: Production Readiness & Handover Documentation
+The analyzer works best with one row per student or candidate. It maps common
+column names and aliases to these canonical fields:
+
+- **Student name** or **student identifier** (roll number, registration number,
+  enrollment number, or equivalent)
+- **Department / branch** (optional, but required for meaningful department
+  comparisons)
+- **Placement status**
+- **Company / recruiter** (recommended for placed records)
+- **Package / CTC** (optional; values are normalized to annual INR)
+- **Placement year / period** (optional; required for trend analysis)
+
+The uploaded workbook should contain a student-level placement table rather than
+only pre-calculated totals. Header rows may include banners or merged cells, but
+the actual column headers and data must be readable by the parser. Empty,
+`N/A`, `NA`, `-`, and similar values are treated as missing.
+
+## 8. Supported Formats
+
+- **`.xlsx`** Excel workbooks, including workbooks with multiple worksheets,
+  merged or multi-row headers, and summary sheets.
+- **`.csv`** comma-separated files with a single tabular dataset.
+
+The parser selects the most likely student-placement worksheet and classifies
+internship, dashboard, company-summary, and department-summary worksheets to
+avoid counting aggregate sheets as student records. Uploads must be non-empty
+and pass the file type and signature checks. Other spreadsheet formats, such as
+`.xls`, `.ods`, and `.xlsb`, are not supported.
+
+## 9. Deterministic Scoring Rules
+
+All numerical results are calculated from normalized records; the AI provider
+does not calculate or modify metrics.
+
+- **Placed records** are records normalized to `PLACED` from values such as
+  `placed`, `selected`, `yes`, or `offer`. Explicit unplaced values such as
+  `unplaced`, `not placed`, `no`, and `rejected` are normalized to `UNPLACED`.
+  When no status column is available, a record with a company or package is
+  inferred as placed; an unrecognized explicit status remains reviewable.
+- **Placement percentage** is
+  `placed students / eligible students × 100`, rounded to two decimals. If an
+  eligibility column is present, only explicitly eligible records are used as
+  the denominator. Without eligibility data, all uploaded candidate records are
+  used and the result is marked as an estimate based on the available data.
+- **Package statistics** (average, median, lowest, and highest) use positive
+  package values from placed records only. Statistics are omitted when no valid
+  package values are available.
+- **Package normalization** converts LPA/lakh values to annual INR, annualizes
+  monthly values, and preserves explicit annual INR values. Recruiter and
+  department percentages use the same placed-record counts and are rounded to
+  two decimals.
+- **Trends** are reported only when at least two distinct placement periods are
+  present. Missing periods do not create synthetic trend data.
+- **Anomalies** include placed records without a recruiter, unplaced records
+  with a recruiter or package, and extreme package values. Statistical package
+  outliers require at least five valid packages and exceed three standard
+  deviations above the mean or ₹1.5 crore.
+
+## 10. Limitations
+
+- Eligibility is estimated from all candidate records when no eligibility field
+  is provided; institutional policy cannot be inferred.
+- Heuristic column mapping may require review for unusual headers or layouts.
+- Summary-only files cannot support reliable student-level or detailed
+  department and recruiter analysis.
+- Ambiguous units, missing values, duplicates, and contradictory data can affect
+  results; warnings do not repair the source file.
+- Trends require at least two placement periods, and AI narratives are qualitative rather than official accreditation evidence.

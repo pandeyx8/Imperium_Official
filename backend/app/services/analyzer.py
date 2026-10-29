@@ -13,6 +13,7 @@ try:
         PeriodTrendItem,
         RecruiterMetric,
         TopRecruiterItem,
+        TopStudentItem,
         TrendAnalysisResult,
     )
     from app.services.normalizer import ValueNormalizer
@@ -26,6 +27,7 @@ except ImportError:
         PeriodTrendItem,
         RecruiterMetric,
         TopRecruiterItem,
+        TopStudentItem,
         TrendAnalysisResult,
     )
     from app.services.normalizer import ValueNormalizer
@@ -210,6 +212,34 @@ class PlacementAnalyzer:
             )
 
         return recruiter_metrics
+
+    @classmethod
+    def compute_top_students(cls, records: list[dict[str, Any]], limit: int = 10) -> list[TopStudentItem]:
+        """Returns placed students with valid packages, ranked highest first."""
+        ranked: list[tuple[float, dict[str, Any]]] = []
+        for record in records:
+            if record.get("placement_status") != "PLACED":
+                continue
+            package_values = cls._extract_valid_packages([record])
+            if package_values:
+                ranked.append((package_values[0], record))
+
+        ranked.sort(
+            key=lambda item: (
+                -item[0],
+                str(item[1].get("student_name") or item[1].get("student_identifier") or "").lower(),
+            )
+        )
+        return [
+            TopStudentItem(
+                student_name=record.get("student_name"),
+                student_identifier=record.get("student_identifier"),
+                department=record.get("department"),
+                company_name=record.get("company_name"),
+                package_value=package,
+            )
+            for package, record in ranked[:limit]
+        ]
 
     @classmethod
     def compute_trend_analysis(cls, records: list[dict[str, Any]]) -> TrendAnalysisResult:

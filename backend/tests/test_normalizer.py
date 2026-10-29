@@ -114,11 +114,27 @@ def test_status_normalization():
     assert ValueNormalizer.normalize_status("Yes")[0] == "PLACED"
     assert ValueNormalizer.normalize_status("Y")[0] == "PLACED"
     assert ValueNormalizer.normalize_status("Selected")[0] == "PLACED"
+    assert ValueNormalizer.normalize_status("Offer Received")[0] == "PLACED"
+    assert ValueNormalizer.normalize_status("Offer Released")[0] == "PLACED"
 
     assert ValueNormalizer.normalize_status("Not Placed")[0] == "UNPLACED"
     assert ValueNormalizer.normalize_status("No")[0] == "UNPLACED"
     assert ValueNormalizer.normalize_status("N")[0] == "UNPLACED"
     assert ValueNormalizer.normalize_status("Unplaced")[0] == "UNPLACED"
+
+
+def test_unknown_explicit_status_is_not_inferred_from_package():
+    processed = DatasetProcessor.process_records(
+        columns=["Student Name", "Status", "Package"],
+        column_mappings={
+            "Student Name": "student_name",
+            "Status": "placement_status",
+            "Package": "package_value",
+        },
+        raw_records=[{"Student Name": "Aarav", "Status": "Ineligible", "Package": "8 LPA"}],
+    )
+
+    assert processed[0]["normalized_data"]["placement_status"] == "UNKNOWN"
 
 
 def test_department_and_company_normalization():

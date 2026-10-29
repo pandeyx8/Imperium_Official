@@ -14,6 +14,7 @@ try:
         DepartmentMetric,
         OverviewKPIs,
         RecruiterMetric,
+        TopStudentItem,
     )
     from app.services.analyzer import PlacementAnalyzer
 except ImportError:
@@ -25,6 +26,7 @@ except ImportError:
         DepartmentMetric,
         OverviewKPIs,
         RecruiterMetric,
+        TopStudentItem,
     )
     from app.services.analyzer import PlacementAnalyzer
 
@@ -103,6 +105,16 @@ async def get_recruiter_analysis(
     """Returns recruiter rankings, hiring counts, contribution percentages, and CTC distributions."""
     _, records = await _get_analysis_records(analysis_id, db)
     return PlacementAnalyzer.compute_recruiter_metrics(records)
+
+
+@router.get("/{analysis_id}/results/top-students", response_model=list[TopStudentItem])
+async def get_top_students(
+    analysis_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> list[TopStudentItem]:
+    """Returns the top ten placed students by valid package value."""
+    _, records = await _get_analysis_records(analysis_id, db)
+    return PlacementAnalyzer.compute_top_students(records)
 
 
 @router.get("/{analysis_id}/results/anomalies", response_model=list[AnomalyItem])

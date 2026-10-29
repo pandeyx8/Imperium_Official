@@ -9,6 +9,7 @@ import {
   getExportPdfUrl,
 } from "../lib/api";
 import { ExecutiveNarrativeCard } from "./ExecutiveNarrativeCard";
+import { TopStudents } from "./TopStudents";
 import {
   Users,
   Award,
@@ -135,6 +136,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* AI Qualitative Narrative Synthesis Card */}
       <ExecutiveNarrativeCard analysisId={results.analysis_id} />
+
+      <TopStudents analysisId={results.analysis_id} />
 
       {/* 5 Top KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

@@ -542,7 +542,18 @@ class ValueNormalizer:
 
         s = str(raw_val).strip().lower()
 
-        placed_tokens = {"placed", "yes", "y", "selected", "p", "offer", "placed."}
+        placed_tokens = {
+            "placed",
+            "yes",
+            "y",
+            "selected",
+            "selected for hire",
+            "p",
+            "offer",
+            "offer received",
+            "offer released",
+            "placed.",
+        }
         unplaced_tokens = {
             "not placed",
             "unplaced",
@@ -669,8 +680,9 @@ class DatasetProcessor:
                 else:
                     normalized_row[resolved_field or canonical_field] = raw_val
 
-            # Infer placement status if student has a valid package or company but status is missing
-            if ("placement_status" not in normalized_row or normalized_row["placement_status"] == "UNKNOWN") and (
+            # Infer placement status only when the source status is absent. An
+            # explicit but unrecognized status must remain reviewable.
+            if ("placement_status" not in normalized_row or normalized_row["placement_status"] is None) and (
                 normalized_row.get("package_value") or normalized_row.get("company_name")
             ):
                 normalized_row["placement_status"] = "PLACED"

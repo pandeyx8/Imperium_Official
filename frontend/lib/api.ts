@@ -86,6 +86,14 @@ export interface TopRecruiterItem {
   hires_count: number;
 }
 
+export interface TopStudentItem {
+  student_name?: string | null;
+  student_identifier?: string | null;
+  department?: string | null;
+  company_name?: string | null;
+  package_value: number;
+}
+
 export interface DepartmentMetric {
   department: string;
   total_students: number;
@@ -377,6 +385,20 @@ export async function getAnalysisNarrative(analysisId: string): Promise<Narrativ
   if (!response.ok) {
     const err = await response.json().catch(() => ({ detail: response.statusText }));
     throw new Error(err.detail || "Failed to generate narrative insights");
+  }
+
+  return response.json();
+}
+
+export async function getTopStudents(analysisId: string): Promise<TopStudentItem[]> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyses/${analysisId}/results/top-students`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Failed to load top students");
   }
 
   return response.json();

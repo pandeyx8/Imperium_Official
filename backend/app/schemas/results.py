@@ -23,6 +23,14 @@ class TopRecruiterItem(BaseModel):
     hires_count: int
 
 
+class TopStudentItem(BaseModel):
+    student_name: str | None = None
+    student_identifier: str | None = None
+    department: str | None = None
+    company_name: str | None = None
+    package_value: float
+
+
 class DepartmentMetric(BaseModel):
     department: str
     total_students: int

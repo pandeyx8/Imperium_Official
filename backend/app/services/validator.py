@@ -11,7 +11,7 @@ Performs pre-analytics auditing of normalized records:
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date, datetime
 from typing import Any
 
@@ -153,15 +153,27 @@ class DataQualityValidator:
                 }
             )
 
-        # 3. Check name + department combinations if no identifier was available
-        name_dept_counter = Counter(
-            f"{str(r.get('student_name', '')).strip().lower()}:::{str(r.get('department', '')).strip().lower()}"
-            for r in records
-            if r.get("student_name") and str(r.get("student_name")).strip()
-        )
-        duplicate_names = {k: v for k, v in name_dept_counter.items() if v > 1}
-        if duplicate_names and not duplicate_ids:
-            total_affected = sum(duplicate_names.values())
+        # 3. Fall back to name + department only when the affected rows do not
+        # have usable identifiers. Distinct roll numbers represent distinct
+        # students even when their names and departments are identical.
+        name_dept_rows: dict[str, list[tuple[int, str | None]]] = defaultdict(list)
+        for idx, record in enumerate(records):
+            name = str(record.get("student_name") or "").strip()
+            if not name:
+                continue
+            department = str(record.get("department") or "").strip()
+            raw_id = record.get("student_identifier")
+            clean_id = str(raw_id).strip() if raw_id is not None and str(raw_id).strip() else None
+            key = f"{name.lower()}:::{department.lower()}"
+            name_dept_rows[key].append((idx + 1, clean_id))
+
+        duplicate_names = {
+            key: rows
+            for key, rows in name_dept_rows.items()
+            if len(rows) > 1 and not any(identifier for _, identifier in rows)
+        }
+        if duplicate_names:
+            total_affected = sum(len(rows) for rows in duplicate_names.values())
             issues.append(
                 {
                     "severity": IssueSeverity.INFO.value,
@@ -169,7 +181,16 @@ class DataQualityValidator:
                     "field": "student_name",
                     "affected_records": total_affected,
                     "sheet_name": sheet_name,
-                    "message": f"{total_affected} records share identical student names within the same department.",
+                    "affected_rows": [
+                        row_number
+                        for rows in duplicate_names.values()
+                        for row_number, _ in rows
+                    ][:50],
+                    "message": (
+                        f"{total_affected} records share identical student names within "
+                        "the same department, but no roll/student identifier was available "
+                        "to verify whether they are distinct students."
+                    ),
                 }
             )
 
