@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Placement Excel Analyzer"
     VERSION: str = "0.1.0"
     API_V1_STR: str = "/api/v1"
+    AUTH_SECRET_KEY: str = "change-this-development-secret"
+    AUTH_TOKEN_EXPIRE_HOURS: int = 24
+    ADMIN_BOOTSTRAP_EMAIL: str = ""
+    ADMIN_BOOTSTRAP_PASSWORD: str = ""
 
     # CORS configuration
     CORS_ORIGINS: list[str] = [

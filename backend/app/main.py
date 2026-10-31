@@ -6,6 +6,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 try:
+    from app.api.admin import router as admin_router
+    from app.api.auth import router as auth_router
     from app.api.exports import router as exports_router
     from app.api.health import router as health_router
     from app.api.jobs import router as jobs_router
@@ -19,6 +21,8 @@ try:
     from app.core.limiter import limiter
     from app.core.logging import logger
 except ImportError:
+    from app.api.admin import router as admin_router
+    from app.api.auth import router as auth_router
     from app.api.exports import router as exports_router
     from app.api.health import router as health_router
     from app.api.jobs import router as jobs_router
@@ -36,6 +40,24 @@ except ImportError:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Application startup
+    if settings.ADMIN_BOOTSTRAP_EMAIL and settings.ADMIN_BOOTSTRAP_PASSWORD:
+        from sqlalchemy import select
+        from app.core.database import async_session_maker
+        from app.models.analysis import User
+        from app.services.auth import hash_password
+
+        async with async_session_maker() as db:
+            existing = (
+                await db.execute(select(User).where(User.email == settings.ADMIN_BOOTSTRAP_EMAIL.lower()))
+            ).scalar_one_or_none()
+            if not existing:
+                db.add(User(
+                    email=settings.ADMIN_BOOTSTRAP_EMAIL.lower(),
+                    password_hash=hash_password(settings.ADMIN_BOOTSTRAP_PASSWORD),
+                    name="Administrator",
+                    role="admin",
+                ))
+                await db.commit()
     logger.info(f"Starting {settings.PROJECT_NAME} (v{settings.VERSION}) in [{settings.APPLICATION_ENV}] environment")
     yield
     # Application shutdown
@@ -80,6 +102,8 @@ app.include_router(health_router)
 
 # Register API v1 routes
 app.include_router(health_router, prefix=settings.API_V1_STR)
+app.include_router(auth_router, prefix=settings.API_V1_STR)
+app.include_router(admin_router, prefix=settings.API_V1_STR)
 app.include_router(uploads_router, prefix=settings.API_V1_STR)
 app.include_router(mapping_router, prefix=settings.API_V1_STR)
 app.include_router(validation_router, prefix=settings.API_V1_STR)

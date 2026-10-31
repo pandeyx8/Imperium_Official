@@ -5,6 +5,94 @@ export interface HealthResponse {
   timestamp: string;
 }
 
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  preferences: Record<string, unknown>;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface InquiryRecord {
+  id: string;
+  name: string;
+  official_email: string;
+  institution: string;
+  designation: string;
+  consent_given: boolean;
+  communication_preference: boolean;
+  analysis_id?: string | null;
+  created_at: string;
+}
+
+export interface SavedAnalysis {
+  id: string;
+  title: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const authHeaders = (): HeadersInit => {
+  const token = typeof window !== "undefined" ? window.localStorage.getItem("placement_auth_token") : null;
+  return token ? { Authorization: "Bearer " + token } : {};
+};
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  if (typeof window === "undefined" || !window.localStorage.getItem("placement_auth_token")) return null;
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+    headers: { ...authHeaders(), Accept: "application/json" },
+  });
+  if (!response.ok) {
+    window.localStorage.removeItem("placement_auth_token");
+    return null;
+  }
+  return response.json();
+}
+
+export async function registerUser(name: string, email: string, password: string): Promise<AuthResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Registration failed");
+  }
+  return response.json();
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: response.statusText }));
+    throw new Error(err.detail || "Login failed");
+  }
+  return response.json();
+}
+
+export async function getAdminInquiries(): Promise<InquiryRecord[]> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/admin/inquiries`, { headers: { ...authHeaders(), Accept: "application/json" } });
+  if (!response.ok) throw new Error("Administrator access required.");
+  return response.json();
+}
+
+export async function getSavedAnalyses(): Promise<SavedAnalysis[]> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/analyses`, { headers: { ...authHeaders(), Accept: "application/json" } });
+  if (!response.ok) throw new Error("Unable to load saved analyses.");
+  return response.json();
+}
+
 export interface UploadResponse {
   analysis_id: string;
   file_id: string;
@@ -246,6 +334,7 @@ export async function uploadSpreadsheet(file: File): Promise<UploadResponse> {
 
   const response = await fetch(`${API_BASE_URL}/api/v1/uploads`, {
     method: "POST",
+    headers: authHeaders(),
     body: formData,
   });
 
@@ -364,7 +453,7 @@ export async function getValidationIssues(analysisId: string): Promise<Validatio
 export async function submitInstitutionalLead(payload: LeadCreateRequest): Promise<LeadResponse> {
   const response = await fetch(`${API_BASE_URL}/api/v1/leads`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { ...authHeaders(), "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
   });
 

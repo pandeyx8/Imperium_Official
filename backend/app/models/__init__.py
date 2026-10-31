@@ -9,6 +9,7 @@ from app.models.analysis import (
     IssueSeverity,
     JobStatus,
     Lead,
+    User,
     ValidationIssue,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "IssueSeverity",
     "JobStatus",
     "Lead",
+    "User",
     "ValidationIssue",
 ]

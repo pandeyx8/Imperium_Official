@@ -1,19 +1,27 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { checkBackendHealth, HealthResponse } from "../lib/api";
+import { AuthUser, checkBackendHealth, HealthResponse } from "../lib/api";
 import { CheckCircle2, AlertCircle, Database, ShieldCheck, UserCheck } from "lucide-react";
 
 interface NavbarProps {
   currentStep: "upload" | "mapping" | "processing" | "dashboard";
   onStepClick?: (step: "upload" | "mapping" | "processing" | "dashboard") => void;
   onOpenLeadModal: () => void;
+  onOpenAccountModal: () => void;
+  onOpenProfile: () => void;
+  onLogout: () => void;
+  user: AuthUser | null;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentStep,
   onStepClick,
   onOpenLeadModal,
+  onOpenAccountModal,
+  onOpenProfile,
+  onLogout,
+  user,
 }) => {
   const [health, setHealth] = useState<{
     ok: boolean;
@@ -102,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Right Actions: Backend Status & Advisor Modal */}
+        {/* Right Actions: Backend status and account controls */}
         <div className="flex items-center space-x-3">
           <div
             title={
@@ -126,6 +134,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </div>
 
+          {user ? (
+            <>
+              <button type="button" onClick={onOpenProfile} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                Profile
+              </button>
+              <button type="button" onClick={onLogout} className="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/10">
+                Log out
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={onOpenAccountModal} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+              Sign in
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenLeadModal}

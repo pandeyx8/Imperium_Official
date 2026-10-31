@@ -8,16 +8,18 @@ try:
     from app.core.database import get_db
     from app.core.limiter import limiter
     from app.core.logging import logger
-    from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
+    from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus, User
     from app.schemas.upload import UploadResponse
+    from app.services.auth import get_optional_user
     from app.services.storage import storage_service
 except ImportError:
     from app.core.config import settings
     from app.core.database import get_db
     from app.core.limiter import limiter
     from app.core.logging import logger
-    from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus
+    from app.models.analysis import Analysis, AnalysisFile, AnalysisStatus, User
     from app.schemas.upload import UploadResponse
+    from app.services.auth import get_optional_user
     from app.services.storage import storage_service
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
@@ -32,6 +34,7 @@ async def upload_file(
     file: UploadFile = File(...),
     title: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ) -> UploadResponse:
     """
     Accepts XLSX or CSV placement spreadsheet uploads.
@@ -79,6 +82,7 @@ async def upload_file(
     analysis = Analysis(
         title=analysis_title,
         status=AnalysisStatus.UPLOADED,
+        owner_id=current_user.id if current_user else None,
     )
     db.add(analysis)
     await db.flush()  # populate analysis.id

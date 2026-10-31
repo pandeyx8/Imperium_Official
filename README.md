@@ -194,3 +194,15 @@ does not calculate or modify metrics.
 - Ambiguous units, missing values, duplicates, and contradictory data can affect
   results; warnings do not repair the source file.
 - Trends require at least two placement periods, and AI narratives are qualitative rather than official accreditation evidence.
+
+## 11. Accounts and Administration
+
+Users can create an email/password account to associate uploaded analyses,
+preferences, and advisor inquiries with their account. Signed-in users can
+review their saved analyses from the account panel.
+
+Administrators use the same login form with an account whose `role` is
+`admin`. Admins can view submitted advisor inquiries, including contact
+details, consent preferences, linked analysis IDs, and submission dates.
+Configure `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, and a strong
+`AUTH_SECRET_KEY` before the first deployment, then run `alembic upgrade head`.

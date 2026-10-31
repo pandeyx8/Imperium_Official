@@ -4,13 +4,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 try:
     from app.core.database import get_db
     from app.core.logging import logger
-    from app.models.analysis import Lead
+    from app.models.analysis import Lead, User
     from app.schemas.lead import LeadCreateRequest, LeadResponse
+    from app.services.auth import get_optional_user
 except ImportError:
     from app.core.database import get_db
     from app.core.logging import logger
-    from app.models.analysis import Lead
+    from app.models.analysis import Lead, User
     from app.schemas.lead import LeadCreateRequest, LeadResponse
+    from app.services.auth import get_optional_user
 
 router = APIRouter(prefix="/leads", tags=["Institutional Leads"])
 
@@ -24,6 +26,7 @@ router = APIRouter(prefix="/leads", tags=["Institutional Leads"])
 async def create_lead(
     payload: LeadCreateRequest,
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ) -> LeadResponse:
     """
     Records Dean, TPO, or University Leadership contact interest for enterprise placement intelligence.
@@ -38,6 +41,7 @@ async def create_lead(
         consent_given=payload.consent_given,
         communication_preference=payload.communication_preference,
         source_tool="Placement Excel Analyzer",
+        user_id=current_user.id if current_user else None,
     )
     db.add(lead)
     await db.commit()

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navbar } from "../components/Navbar";
 import { FileUploadSection } from "../components/FileUploadSection";
 import { MappingModal } from "../components/MappingModal";
@@ -8,20 +8,30 @@ import { ProcessingScreen } from "../components/ProcessingScreen";
 import { DashboardView } from "../components/DashboardView";
 import { DetailedAnalysisTabs } from "../components/DetailedAnalysisTabs";
 import { LeadCaptureModal } from "../components/LeadCaptureModal";
+import { AccountModal } from "../components/AccountModal";
+import { ProfileView } from "../components/ProfileView";
 import {
+  AuthUser,
   UploadResponse,
   AnalysisResultsResponse,
+  getCurrentUser,
   getAnalysisResults,
 } from "../lib/api";
 
 export default function HomePage() {
-  const [step, setStep] = useState<"upload" | "mapping" | "processing" | "dashboard">("upload");
+  const [step, setStep] = useState<"upload" | "mapping" | "processing" | "dashboard" | "profile">("upload");
   const [uploadData, setUploadData] = useState<UploadResponse | null>(null);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [results, setResults] = useState<AnalysisResultsResponse | null>(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState<boolean>(false);
   const [isLoadingResults, setIsLoadingResults] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    void getCurrentUser().then(setUser);
+  }, []);
 
   // Step 1: Upload Complete
   const handleUploadSuccess = (data: UploadResponse) => {
@@ -60,6 +70,29 @@ export default function HomePage() {
     setStep("upload");
   };
 
+  const handleOpenSavedAnalysis = async (savedAnalysisId: string) => {
+    try {
+      setIsLoadingResults(true);
+      setLoadError(null);
+      const savedResults = await getAnalysisResults(savedAnalysisId);
+      setAnalysisId(savedAnalysisId);
+      setResults(savedResults);
+      setStep("dashboard");
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : "Failed to load saved analysis.");
+    } finally {
+      setIsLoadingResults(false);
+    }
+  };
+
+  const handleLogout = () => {
+    window.localStorage.removeItem("placement_auth_token");
+    setUser(null);
+    setStep("upload");
+    setResults(null);
+    setAnalysisId(null);
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-600">
       {/* Background ambient gradient lighting */}
@@ -72,19 +105,27 @@ export default function HomePage() {
       <div className="relative z-10 flex flex-col flex-1">
         {/* Navigation Bar */}
         <Navbar
-          currentStep={step}
+          currentStep={step === "profile" ? "upload" : step}
           onStepClick={(targetStep) => {
             if (targetStep === "upload") handleReset();
             else if (targetStep === "mapping" && uploadData) setStep("mapping");
             else if (targetStep === "dashboard" && results) setStep("dashboard");
           }}
           onOpenLeadModal={() => setIsLeadModalOpen(true)}
+          onOpenAccountModal={() => setIsAccountModalOpen(true)}
+          onOpenProfile={() => setStep("profile")}
+          onLogout={handleLogout}
+          user={user}
         />
 
         {/* Main Step Flow Container */}
         <main className="flex-1">
           {step === "upload" && (
             <FileUploadSection onUploadSuccess={handleUploadSuccess} />
+          )}
+
+          {step === "profile" && user && (
+            <ProfileView user={user} onOpenAnalysis={handleOpenSavedAnalysis} />
           )}
 
           {step === "mapping" && analysisId && uploadData && (
@@ -144,6 +185,14 @@ export default function HomePage() {
         isOpen={isLeadModalOpen}
         onClose={() => setIsLeadModalOpen(false)}
         analysisId={analysisId}
+      />
+      <AccountModal
+        isOpen={isAccountModalOpen}
+        onClose={() => setIsAccountModalOpen(false)}
+        onAuthenticated={(authenticatedUser) => {
+          setUser(authenticatedUser);
+          setStep("profile");
+        }}
       />
 
       {/* Application Footer */}

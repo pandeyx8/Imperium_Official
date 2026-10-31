@@ -65,6 +65,9 @@ class Analysis(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
     )
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     # Relationships
     files: Mapped[list["AnalysisFile"]] = relationship(
@@ -80,6 +83,7 @@ class Analysis(Base):
     leads: Mapped[list["Lead"]] = relationship(
         "Lead", back_populates="analysis", cascade="all, delete-orphan"
     )
+    owner: Mapped["User | None"] = relationship("User", back_populates="analyses")
 
 
 class AnalysisJob(Base):
@@ -127,8 +131,27 @@ class Lead(Base):
     consent_given: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     communication_preference: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     analysis: Mapped["Analysis"] = relationship("Analysis", back_populates="leads")
+    user: Mapped["User | None"] = relationship("User", back_populates="leads")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, default="user", index=True)
+    preferences: Mapped[Any] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    analyses: Mapped[list["Analysis"]] = relationship("Analysis", back_populates="owner")
+    leads: Mapped[list["Lead"]] = relationship("Lead", back_populates="user")
 
 
 class AnalysisFile(Base):
