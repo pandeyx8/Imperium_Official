@@ -114,7 +114,6 @@ export default function HomePage() {
           onOpenLeadModal={() => setIsLeadModalOpen(true)}
           onOpenAccountModal={() => setIsAccountModalOpen(true)}
           onOpenProfile={() => setStep("profile")}
-          onLogout={handleLogout}
           user={user}
         />
 
@@ -125,7 +124,7 @@ export default function HomePage() {
           )}
 
           {step === "profile" && user && (
-            <ProfileView user={user} onOpenAnalysis={handleOpenSavedAnalysis} />
+            <ProfileView user={user} onOpenAnalysis={handleOpenSavedAnalysis} onLogout={handleLogout} />
           )}
 
           {step === "mapping" && analysisId && uploadData && (

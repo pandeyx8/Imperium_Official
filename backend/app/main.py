@@ -54,9 +54,12 @@ async def lifespan(app: FastAPI):
                 db.add(User(
                     email=settings.ADMIN_BOOTSTRAP_EMAIL.lower(),
                     password_hash=hash_password(settings.ADMIN_BOOTSTRAP_PASSWORD),
-                    name="Administrator",
+                    name=settings.ADMIN_BOOTSTRAP_NAME,
                     role="admin",
                 ))
+                await db.commit()
+            elif existing.role == "admin" and existing.name == "Administrator":
+                existing.name = settings.ADMIN_BOOTSTRAP_NAME
                 await db.commit()
     logger.info(f"Starting {settings.PROJECT_NAME} (v{settings.VERSION}) in [{settings.APPLICATION_ENV}] environment")
     yield

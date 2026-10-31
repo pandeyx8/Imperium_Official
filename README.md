@@ -204,5 +204,6 @@ review their saved analyses from the account panel.
 Administrators use the same login form with an account whose `role` is
 `admin`. Admins can view submitted advisor inquiries, including contact
 details, consent preferences, linked analysis IDs, and submission dates.
-Configure `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, and a strong
-`AUTH_SECRET_KEY` before the first deployment, then run `alembic upgrade head`.
+Configure `ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_EMAIL`,
+`ADMIN_BOOTSTRAP_PASSWORD`, and a strong `AUTH_SECRET_KEY` before the first
+deployment, then run `alembic upgrade head`.

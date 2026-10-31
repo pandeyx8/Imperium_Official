@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     AUTH_TOKEN_EXPIRE_HOURS: int = 24
     ADMIN_BOOTSTRAP_EMAIL: str = ""
     ADMIN_BOOTSTRAP_PASSWORD: str = ""
+    ADMIN_BOOTSTRAP_NAME: str = "Administrator"
 
     # CORS configuration
     CORS_ORIGINS: list[str] = [

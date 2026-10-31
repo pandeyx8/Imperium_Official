@@ -38,6 +38,15 @@ export interface SavedAnalysis {
   updated_at: string;
 }
 
+export interface AdminMetrics {
+  total_analyses: number;
+  total_users: number;
+  total_inquiries: number;
+  monthly_users: { month: string; count: number }[];
+  top_institutions: { institution: string; count: number }[];
+  most_active_users: { name: string; email: string; analysis_count: number }[];
+}
+
 const authHeaders = (): HeadersInit => {
   const token = typeof window !== "undefined" ? window.localStorage.getItem("placement_auth_token") : null;
   return token ? { Authorization: "Bearer " + token } : {};
@@ -90,6 +99,14 @@ export async function getAdminInquiries(): Promise<InquiryRecord[]> {
 export async function getSavedAnalyses(): Promise<SavedAnalysis[]> {
   const response = await fetch(`${API_BASE_URL}/api/v1/auth/analyses`, { headers: { ...authHeaders(), Accept: "application/json" } });
   if (!response.ok) throw new Error("Unable to load saved analyses.");
+  return response.json();
+}
+
+export async function getAdminMetrics(): Promise<AdminMetrics> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/admin/metrics`, {
+    headers: { ...authHeaders(), Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("Unable to load administrator metrics.");
   return response.json();
 }
 

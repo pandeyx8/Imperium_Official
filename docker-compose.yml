@@ -36,6 +36,10 @@ services:
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/placement_analyzer
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - AI_API_KEY=${AI_API_KEY:-}
+      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-change-this-development-secret}
+      - ADMIN_BOOTSTRAP_EMAIL=${ADMIN_BOOTSTRAP_EMAIL:-}
+      - ADMIN_BOOTSTRAP_PASSWORD=${ADMIN_BOOTSTRAP_PASSWORD:-}
+      - ADMIN_BOOTSTRAP_NAME=${ADMIN_BOOTSTRAP_NAME:-Administrator}
     depends_on:
       postgres:
         condition: service_healthy

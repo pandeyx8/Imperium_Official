@@ -10,7 +10,6 @@ interface NavbarProps {
   onOpenLeadModal: () => void;
   onOpenAccountModal: () => void;
   onOpenProfile: () => void;
-  onLogout: () => void;
   user: AuthUser | null;
 }
 
@@ -20,7 +19,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenLeadModal,
   onOpenAccountModal,
   onOpenProfile,
-  onLogout,
   user,
 }) => {
   const [health, setHealth] = useState<{
@@ -138,9 +136,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <>
               <button type="button" onClick={onOpenProfile} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
                 Profile
-              </button>
-              <button type="button" onClick={onLogout} className="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/10">
-                Log out
               </button>
             </>
           ) : (
