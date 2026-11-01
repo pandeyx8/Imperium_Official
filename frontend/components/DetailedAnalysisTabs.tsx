@@ -56,14 +56,14 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16">
       {/* Tab Navigation */}
-      <div className="flex border-b border-slate-800 space-x-4 overflow-x-auto">
+      <div className="flex space-x-4 overflow-x-auto border-b border-slate-200 dark:border-slate-800">
         <button
           type="button"
           onClick={() => setActiveTab("departments")}
           className={`flex items-center space-x-2 py-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "departments"
               ? "border-indigo-500 text-indigo-400"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <GraduationCap className="h-4 w-4" />
@@ -76,7 +76,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           className={`flex items-center space-x-2 py-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "recruiters"
               ? "border-indigo-500 text-indigo-400"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <Building2 className="h-4 w-4" />
@@ -89,7 +89,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           className={`flex items-center space-x-2 py-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "trends"
               ? "border-indigo-500 text-indigo-400"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <TrendingUp className="h-4 w-4" />
@@ -102,7 +102,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           className={`flex items-center space-x-2 py-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "quality"
               ? "border-indigo-500 text-indigo-400"
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <FileCheck className="h-4 w-4" />
@@ -112,10 +112,10 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
 
       {/* Tab 1: Departments */}
       {activeTab === "departments" && (
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-xl">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900/60">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[11px]">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                 <tr>
                   <th scope="col" className="px-4 py-3.5 font-semibold">Department</th>
                   <th scope="col" className="px-4 py-3.5 font-semibold">Total Students</th>
@@ -130,12 +130,12 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
               <tbody className="divide-y divide-slate-800/60 font-mono">
                 {results.departments.map((dept: DepartmentMetric) => (
                   <tr key={dept.department} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-white font-sans">{dept.department}</td>
-                    <td className="px-4 py-3 text-slate-300">{dept.total_students}</td>
+                    <td className="px-4 py-3 font-sans font-semibold text-slate-900 dark:text-white">{dept.department}</td>
+                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{dept.total_students}</td>
                     <td className="px-4 py-3 text-emerald-400 font-semibold">{dept.placed_students}</td>
                     <td className="px-4 py-3 text-slate-400">{dept.unplaced_students}</td>
                     <td className="px-4 py-3 text-indigo-300 font-bold">{dept.placement_percentage}%</td>
-                    <td className="px-4 py-3 text-slate-200">{formatINR(dept.average_package)}</td>
+                    <td className="px-4 py-3 text-slate-800 dark:text-slate-200">{formatINR(dept.average_package)}</td>
                     <td className="px-4 py-3 text-purple-300">{formatINR(dept.highest_package)}</td>
                     <td className="px-4 py-3 font-sans">
                       <div className="flex flex-wrap gap-1">
@@ -172,18 +172,18 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                 placeholder="Search recruiter name..."
                 value={recruiterSearch}
                 onChange={(e) => setRecruiterSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-900/80 pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white py-1.5 pl-9 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/80 dark:text-white"
               />
             </div>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-600 dark:text-slate-400">
               Showing {filteredRecruiters.length} recruiting organizations
             </span>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-xl">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900/60">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[11px]">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                   <tr>
                     <th scope="col" className="px-4 py-3.5 font-semibold">Company Name</th>
                     <th scope="col" className="px-4 py-3.5 font-semibold">Offers Made</th>
@@ -195,18 +195,18 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-mono">
                   {filteredRecruiters.map((rec: RecruiterMetric) => (
-                    <tr key={rec.company_name} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="px-4 py-3 font-semibold text-white font-sans">{rec.company_name}</td>
+                    <tr key={rec.company_name} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                      <td className="px-4 py-3 font-sans font-semibold text-slate-900 dark:text-white">{rec.company_name}</td>
                       <td className="px-4 py-3 text-emerald-400 font-semibold">{rec.hires_count}</td>
                       <td className="px-4 py-3 text-indigo-300">{rec.placement_contribution_pct}%</td>
-                      <td className="px-4 py-3 text-slate-200">{formatINR(rec.average_package)}</td>
+                      <td className="px-4 py-3 text-slate-800 dark:text-slate-200">{formatINR(rec.average_package)}</td>
                       <td className="px-4 py-3 text-purple-300">{formatINR(rec.highest_package)}</td>
                       <td className="px-4 py-3 font-sans">
                         <div className="flex flex-wrap gap-1">
                           {rec.departments_hired_from.map((d, idx) => (
                             <span
                               key={idx}
-                              className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300"
+                              className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                             >
                               {d}
                             </span>
@@ -224,13 +224,13 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
 
       {/* Tab 3: Trends */}
       {activeTab === "trends" && (
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900/60">
           {results.trend_analysis &&
           results.trend_analysis.is_available &&
           results.trend_analysis.periods.length > 1 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[11px]">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Period / Batch</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Total Students</th>
@@ -242,12 +242,12 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-mono">
                   {results.trend_analysis.periods.map((p) => (
-                    <tr key={p.period} className="hover:bg-slate-800/30">
-                      <td className="px-4 py-3 font-semibold text-white">{p.period}</td>
-                      <td className="px-4 py-3 text-slate-300">{p.total_students}</td>
+                    <tr key={p.period} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{p.period}</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{p.total_students}</td>
                       <td className="px-4 py-3 text-emerald-400 font-semibold">{p.placed_students}</td>
                       <td className="px-4 py-3 text-indigo-300">{p.placement_percentage}%</td>
-                      <td className="px-4 py-3 text-slate-200">{formatINR(p.average_package)}</td>
+                      <td className="px-4 py-3 text-slate-800 dark:text-slate-200">{formatINR(p.average_package)}</td>
                       <td className="px-4 py-3 text-purple-300">{formatINR(p.highest_package)}</td>
                     </tr>
                   ))}
@@ -257,7 +257,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           ) : (
             <div className="py-12 text-center max-w-md mx-auto">
               <TrendingUp className="h-10 w-10 text-slate-600 mx-auto mb-3" />
-              <h4 className="text-base font-semibold text-slate-200">
+              <h4 className="text-base font-semibold text-slate-900 dark:text-slate-200">
                 Single Batch Dataset Detected
               </h4>
               <p className="mt-1 text-xs text-slate-400">
@@ -273,13 +273,13 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
       {activeTab === "quality" && (
         <div className="mt-6 space-y-6">
           {/* Missing Data Field Coverage Bars */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
-            <h3 className="text-sm font-semibold text-white mb-3">Field Data Completeness & Coverage</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-slate-800 dark:bg-slate-900/60">
+            <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Field Data Completeness & Coverage</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {results.missing_data_summary.map((f) => (
-                <div key={f.field} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+                <div key={f.field} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-slate-200">{f.field}</span>
+                    <span className="text-slate-800 dark:text-slate-200">{f.field}</span>
                     <span
                       className={`font-mono ${
                         f.coverage_percentage >= 90
@@ -292,7 +292,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                       {f.coverage_percentage}%
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                     <div
                       className={`h-full rounded-full ${
                         f.coverage_percentage >= 90
@@ -314,10 +314,10 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
 
           {/* Validation and cleaning warnings */}
           {validationData && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 className="text-sm font-semibold text-white">Validation & Cleaning Warnings</h3>
-                <span className="text-[11px] text-slate-400">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Validation & Cleaning Warnings</h3>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   {validationData.error_count} errors · {validationData.warning_count} warnings ·{" "}
                   {validationData.info_count} notices
                 </span>
@@ -332,7 +332,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                   {validationData.issues.map((issue, index) => (
                     <div
                       key={`${issue.type}-${issue.field || "dataset"}-${index}`}
-                      className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-xs"
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/50"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
@@ -350,7 +350,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                           {issue.affected_records} affected record{issue.affected_records === 1 ? "" : "s"}
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-300">{issue.message}</p>
+                      <p className="mt-1 text-slate-700 dark:text-slate-300">{issue.message}</p>
                     </div>
                   ))}
                 </div>
@@ -359,12 +359,12 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
           )}
 
           {/* Anomaly Alerts List */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-white">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-slate-800 dark:bg-slate-900/60">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Detected Data Inconsistencies & Anomalies
               </h3>
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                 {results.anomalies.length} items flagged
               </span>
             </div>
@@ -384,16 +384,16 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
                     <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-amber-300 uppercase text-[10px] tracking-wider">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                           {a.category}
                         </span>
                         {a.student_reference && (
-                          <span className="font-mono text-[10px] text-slate-400">
+                          <span className="font-mono text-[10px] text-slate-600 dark:text-slate-400">
                             Ref: {a.student_reference}
                           </span>
                         )}
                       </div>
-                      <p className="text-slate-300 mt-0.5">{a.description}</p>
+                      <p className="mt-0.5 text-slate-700 dark:text-slate-300">{a.description}</p>
                     </div>
                   </div>
                 ))}

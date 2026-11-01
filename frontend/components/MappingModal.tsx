@@ -224,7 +224,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
   return (
     <div className="mx-auto max-w-6xl py-6 px-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center dark:border-slate-800">
         <div>
           <div className="flex items-center space-x-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
@@ -240,10 +240,10 @@ export const MappingModal: React.FC<MappingModalProps> = ({
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-white mt-1">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Review Column Mappings & Profiling
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             Reconstructed parent-child headers and data-value profiling have pre-aligned candidate fields. Confirm or override fields before deterministic analytics are calculated.
           </p>
         </div>
@@ -279,10 +279,10 @@ export const MappingModal: React.FC<MappingModalProps> = ({
         </div>
       )}
 
-      <div className="mt-4 flex items-center space-x-2 rounded-xl bg-slate-900/50 p-3 text-xs text-slate-400 ring-1 ring-slate-800">
+      <div className="mt-4 flex items-center space-x-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900/50 dark:text-slate-400 dark:ring-slate-800">
         <FileSpreadsheet className="h-4 w-4 shrink-0 text-indigo-400" />
         <span>
-          Mapping the primary worksheet: <strong className="text-slate-200">{selectedSheet}</strong>.
+          Mapping the primary worksheet: <strong className="text-slate-800 dark:text-slate-200">{selectedSheet}</strong>.
           Other worksheets are detected and excluded from the student-level calculation to prevent double-counting summary tables.
         </span>
       </div>
@@ -295,16 +295,16 @@ export const MappingModal: React.FC<MappingModalProps> = ({
       )}
 
       {/* Mappings Table */}
-      <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-xl">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900/60">
         {isLoading ? (
           <div className="py-20 text-center">
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent mb-3" />
-            <p className="text-xs text-slate-400">Loading column mappings from database...</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Loading column mappings from database...</p>
           </div>
         ) : mappingData ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[11px]">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                 <tr>
                   <th scope="col" className="px-4 py-3.5 font-semibold w-1/4">
                     Header & Reconstructed Hierarchy
@@ -320,7 +320,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-sans">
+              <tbody className="divide-y divide-slate-200 font-sans dark:divide-slate-800/60">
                 {mappingData.columns.map((col: DatasetColumnInfo) => {
                   const key = col.reconstructed_name || col.source_name;
                   const currentMapped = getCurrentMappedField(col);
@@ -334,12 +334,12 @@ export const MappingModal: React.FC<MappingModalProps> = ({
                   return (
                     <tr
                       key={key}
-                      className="hover:bg-slate-800/30 transition-colors"
+                      className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/30"
                     >
                       {/* Header & Hierarchy */}
                       <td className="px-4 py-3">
                         <div className="flex flex-col space-y-1">
-                          <span className="font-semibold text-slate-200 text-sm">
+                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                             {col.reconstructed_name || col.source_name}
                           </span>
                           {isReconstructed && (
@@ -368,7 +368,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
                               col.sample_values.slice(0, 4).map((val, idx) => (
                                 <span
                                   key={idx}
-                                  className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300 truncate max-w-[140px] font-mono border border-slate-700/50"
+                                  className="max-w-[140px] truncate rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-700/50 dark:bg-slate-800 dark:text-slate-300"
                                   title={String(val)}
                                 >
                                   {String(val)}
@@ -431,7 +431,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
                                     key={idx}
                                     type="button"
                                     onClick={() => handleFieldChange(col, cand.canonical_field)}
-                                    className="rounded bg-indigo-950/60 text-indigo-300 hover:bg-indigo-900 px-1.5 py-0.5 text-[9px] border border-indigo-800/50"
+                                    className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800/50 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900"
                                     title={`Click to set to ${cand.canonical_field} (${Math.round(cand.score * 100)}%)`}
                                   >
                                     {canonicalOptions[cand.canonical_field] || cand.canonical_field}
@@ -449,10 +449,10 @@ export const MappingModal: React.FC<MappingModalProps> = ({
                           <select
                             value={currentMapped || "IGNORE"}
                             onChange={(e) => handleFieldChange(col, e.target.value)}
-                            className={`rounded-lg border px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 w-full ${
+                            className={`w-full rounded-lg border px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 dark:text-white ${
                               isAmbiguous
-                                ? "border-amber-500/60 bg-amber-950/30 text-amber-200 focus:border-amber-400 focus:ring-amber-400"
-                                : "border-slate-700 bg-slate-800 focus:border-indigo-500 focus:ring-indigo-500"
+                                ? "border-amber-300 bg-amber-50 text-amber-900 focus:border-amber-400 focus:ring-amber-400 dark:border-amber-500/60 dark:bg-amber-950/30 dark:text-amber-200"
+                                : "border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                             }`}
                           >
                             <option value="IGNORE">-- Ignore / Do Not Map --</option>
@@ -483,7 +483,7 @@ export const MappingModal: React.FC<MappingModalProps> = ({
       </div>
 
       {/* College Profile Persistence Footer */}
-      <div className="mt-4 p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:flex-row sm:items-center dark:border-slate-800/80 dark:bg-slate-900/40">
         <label className="flex items-center space-x-2 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -491,20 +491,20 @@ export const MappingModal: React.FC<MappingModalProps> = ({
             onChange={(e) => setSaveAsProfile(e.target.checked)}
             className="rounded border-slate-700 bg-slate-800 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
           />
-          <span className="text-slate-300 font-medium">
+          <span className="font-medium text-slate-700 dark:text-slate-300">
             Save this mapping layout as an approved institutional profile
           </span>
         </label>
 
         {saveAsProfile && (
           <div className="flex items-center space-x-2">
-            <span className="text-slate-400">Institution:</span>
+            <span className="text-slate-600 dark:text-slate-400">Institution:</span>
             <input
               type="text"
               placeholder="e.g. National Institute of Tech"
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-56"
+              className="w-56 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
         )}

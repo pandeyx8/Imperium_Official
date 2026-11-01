@@ -53,15 +53,24 @@ const authHeaders = (): HeadersInit => {
 };
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  if (typeof window === "undefined" || !window.localStorage.getItem("placement_auth_token")) return null;
-  const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
-    headers: { ...authHeaders(), Accept: "application/json" },
-  });
-  if (!response.ok) {
-    window.localStorage.removeItem("placement_auth_token");
-    return null;
+  if (typeof window === "undefined") return null;
+  const token = window.localStorage.getItem("placement_auth_token");
+  if (!token) return null;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+      headers: { ...authHeaders(), Accept: "application/json" },
+    });
+    if (response.ok) return response.json();
+  } catch (error: unknown) {
+    console.warn("Unable to restore the saved session.", error);
   }
-  return response.json();
+
+  // Treat expired tokens and temporarily unavailable backends as signed-out state.
+  if (window.localStorage.getItem("placement_auth_token") === token) {
+    window.localStorage.removeItem("placement_auth_token");
+  }
+  return null;
 }
 
 export async function registerUser(name: string, email: string, password: string): Promise<AuthResponse> {

@@ -30,7 +30,9 @@ export default function HomePage() {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    void getCurrentUser().then(setUser);
+    void getCurrentUser()
+      .then(setUser)
+      .catch(() => setUser(null));
   }, []);
 
   // Step 1: Upload Complete
@@ -94,7 +96,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-600">
+    <div className="flex min-h-screen flex-col justify-between bg-white text-slate-900 selection:bg-indigo-600 dark:bg-slate-950 dark:text-slate-100">
       {/* Background ambient gradient lighting */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl" />
@@ -159,7 +161,7 @@ export default function HomePage() {
           {isLoadingResults && (
             <div className="py-24 text-center">
               <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent mb-3" />
-              <p className="text-xs text-slate-400">Loading ground-truth metrics & leaderboard...</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Loading ground-truth metrics & leaderboard...</p>
             </div>
           )}
 
@@ -195,13 +197,13 @@ export default function HomePage() {
       />
 
       {/* Application Footer */}
-      <footer className="relative z-10 border-t border-slate-800/80 bg-slate-950/80 py-4 text-center text-xs text-slate-500">
+      <footer className="relative z-10 border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-600 dark:border-slate-800/80 dark:bg-slate-950/80 dark:text-slate-500">
         <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>Placement Excel Analyzer &copy; 2026. Standalone Institutional Architecture.</span>
           <div className="flex items-center space-x-4">
-            <span className="text-[11px] text-slate-400">100% Deterministic Calculations</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">100% Deterministic Calculations</span>
             <span>&bull;</span>
-            <span className="text-[11px] text-slate-400">No Student PII Logged</span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">No Student PII Logged</span>
             <span>&bull;</span>
             <button
               type="button"

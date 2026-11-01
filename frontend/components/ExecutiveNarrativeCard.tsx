@@ -71,9 +71,9 @@ Compliance Disclaimer: ${narrative.disclaimer}
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900/60">
         <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent mb-3" />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           Synthesizing qualitative institutional intelligence & accreditation recommendations...
         </p>
       </div>
@@ -82,7 +82,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
 
   if (error || !narrative) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-400 flex items-center justify-between">
+      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
         <span>Narrative synthesis temporarily unavailable.</span>
         <button
           type="button"
@@ -97,19 +97,19 @@ Compliance Disclaimer: ${narrative.disclaimer}
   }
 
   return (
-    <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-indigo-950/20 via-slate-900/60 to-slate-900/40 p-6 shadow-xl backdrop-blur-sm relative overflow-hidden">
+    <div className="relative overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-b from-indigo-50 via-white to-slate-50 p-6 shadow-xl backdrop-blur-sm dark:border-indigo-500/20 dark:from-indigo-950/20 dark:via-slate-900/60 dark:to-slate-900/40">
       {/* Decorative gradient glow */}
       <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Badge & Action Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800/80 gap-3">
+      <div className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center dark:border-slate-800/80">
         <div className="flex items-center space-x-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 ring-1 ring-indigo-500/30">
             <Sparkles className="h-4 w-4 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
                 Executive Qualitative Intelligence
               </h2>
               <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300 ring-1 ring-inset ring-indigo-500/20 flex items-center space-x-1">
@@ -117,7 +117,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
                 <span className="capitalize">{narrative.provider_used.replace("_", " ")}</span>
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Grounded strictly in mathematically verified placement calculations
             </p>
           </div>
@@ -127,7 +127,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
           <button
             type="button"
             onClick={copyToClipboard}
-            className="flex items-center space-x-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            className="flex items-center space-x-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-200 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             {copied ? (
               <>
@@ -145,7 +145,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
       </div>
 
       {/* Executive Narrative Paragraphs */}
-      <div className="mt-4 text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+      <div className="mt-4 font-sans text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
         <p>{narrative.executive_summary}</p>
       </div>
 
@@ -157,7 +157,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
             <CheckCircle2 className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Institutional Strengths</h4>
           </div>
-          <ul className="space-y-2 text-xs text-slate-300">
+          <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
             {narrative.institutional_strengths.map((s, idx) => (
               <li key={idx} className="flex items-start space-x-1.5">
                 <span className="text-emerald-400 font-bold shrink-0">•</span>
@@ -173,7 +173,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
             <AlertTriangle className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Vulnerability Watch</h4>
           </div>
-          <ul className="space-y-2 text-xs text-slate-300">
+          <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
             {narrative.vulnerability_areas.map((v, idx) => (
               <li key={idx} className="flex items-start space-x-1.5">
                 <span className="text-amber-400 font-bold shrink-0">•</span>
@@ -189,7 +189,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
             <Lightbulb className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Accreditation Actions</h4>
           </div>
-          <ul className="space-y-2 text-xs text-slate-300">
+          <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
             {narrative.strategic_recommendations.map((r, idx) => (
               <li key={idx} className="flex items-start space-x-1.5">
                 <span className="text-indigo-400 font-bold shrink-0">•</span>
@@ -201,7 +201,7 @@ Compliance Disclaimer: ${narrative.disclaimer}
       </div>
 
       {/* Compliance Disclaimer Footer */}
-      <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center space-x-2 text-[11px] text-slate-500">
+      <div className="mt-4 flex items-center space-x-2 border-t border-slate-200 pt-3 text-[11px] text-slate-600 dark:border-slate-800/60 dark:text-slate-500">
         <ShieldCheck className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
         <span>{narrative.disclaimer}</span>
       </div>

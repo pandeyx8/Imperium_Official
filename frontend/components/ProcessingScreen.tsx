@@ -94,37 +94,37 @@ export const ProcessingScreen: React.FC<ProcessingScreenProps> = ({
         <Sparkles className="h-10 w-10 text-indigo-400 animate-pulse" />
       </div>
 
-      <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+      <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
         Deterministic Processing In Progress
       </h2>
-      <p className="mt-2 text-sm text-slate-400 max-w-lg mx-auto">
+      <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-400">
         Normalizing currency representations, resolving company variants, verifying duplicate students, and computing
         ground-truth institutional metrics.
       </p>
 
       {/* Progress Bar Container */}
-      <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl text-left">
+      <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-xl dark:border-slate-800 dark:bg-slate-900/60">
         <div className="flex items-center justify-between text-xs font-semibold mb-2">
           <span className="text-indigo-400 uppercase tracking-wider">
             {jobStatus?.current_stage || "Initializing Pipeline..."}
           </span>
-          <span className="text-slate-300 font-mono">{progressPct}%</span>
+          <span className="font-mono text-slate-700 dark:text-slate-300">{progressPct}%</span>
         </div>
 
         {/* Progress Bar Fill */}
-        <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
             className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-cyan-400 transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
 
-        <p className="mt-3 text-xs text-slate-400 italic">
+        <p className="mt-3 text-xs italic text-slate-600 dark:text-slate-400">
           {jobStatus?.stage_message || "Synchronizing background worker tasks..."}
         </p>
 
         {/* Real-time Stage Stepper List */}
-        <div className="mt-6 border-t border-slate-800/80 pt-5 space-y-2.5">
+        <div className="mt-6 space-y-2.5 border-t border-slate-200 pt-5 dark:border-slate-800/80">
           {STAGES.map((stage, idx) => {
             const isFinished = currentStageIdx > idx || jobStatus?.status === "COMPLETED";
             const isCurrent = currentStageIdx === idx && jobStatus?.status !== "COMPLETED";

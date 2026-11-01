@@ -68,10 +68,10 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
           <Sparkles className="h-3.5 w-3.5" />
           <span>Factual Mathematical Calculations & Audit Trail</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
           Institutional Placement Intelligence
         </h1>
-        <p className="mt-3 text-base text-slate-400 max-w-2xl mx-auto">
+        <p className="mt-3 max-w-2xl mx-auto text-base text-slate-600 dark:text-slate-400">
           Upload any university placement spreadsheet. The engine automatically reconciles inconsistent headers,
           normalizes compensation packages to INR, detects duplicates, and produces deterministic TPO audit metrics.
         </p>
@@ -86,7 +86,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
         className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
           isDragging
             ? "border-indigo-400 bg-indigo-500/10 shadow-xl shadow-indigo-500/10"
-            : "border-slate-700 bg-slate-900/60 hover:border-slate-500 hover:bg-slate-900/90"
+            : "border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-slate-500 dark:hover:bg-slate-900/90"
         }`}
       >
         <input
@@ -105,10 +105,10 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
           <UploadCloud className="h-8 w-8 text-indigo-400" />
         </div>
 
-        <h3 className="mt-4 text-lg font-semibold text-white">
+        <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
           {isUploading ? "Reading and Validating Workbook..." : "Drop your placement file here, or browse"}
         </h3>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
           Supports .xlsx and .csv files up to 50MB (Multi-sheet workbooks automatically detected)
         </p>
 
@@ -129,10 +129,10 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({ onUploadSu
       )}
 
       {/* Privacy & Determinism Guarantee Card */}
-      <div className="mt-8 flex items-start space-x-3 rounded-2xl border border-slate-800/80 bg-slate-900/30 p-4">
+      <div className="mt-8 flex items-start space-x-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/80 dark:bg-slate-900/30">
         <Shield className="h-5 w-5 shrink-0 text-cyan-400 mt-0.5" />
-        <div className="text-xs text-slate-400">
-          <p className="font-semibold text-slate-200">Strict Data Privacy & Computational Integrity</p>
+        <div className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="font-semibold text-slate-800 dark:text-slate-200">Strict Data Privacy & Computational Integrity</p>
           <p className="mt-0.5">
             Student names and personal identifiers are never shared with external AI APIs or stored in application log files.
             All statistics, averages, and placement percentages are computed purely by deterministic mathematical routines.

@@ -54,13 +54,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-xl shadow-slate-950/20 sm:p-6 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-6 md:flex-row md:items-center md:justify-between dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-slate-950/20">
         <div>
           <p className="text-xs uppercase tracking-wider text-indigo-300">
             {user.role === "admin" ? "Administrator profile" : "User profile"}
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">{user.name}</h1>
-          <p className="mt-1 break-all text-sm text-slate-400">{user.email}</p>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{user.name}</h1>
+          <p className="mt-1 break-all text-sm text-slate-600 dark:text-slate-400">{user.email}</p>
         </div>
         <button type="button" onClick={onLogout} className="w-full rounded-lg border border-rose-500/30 px-4 py-2 text-sm text-rose-300 hover:bg-rose-500/10 sm:w-auto">
           Log out
@@ -76,17 +76,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
             ["Registered users", metrics.total_users],
             ["Advisor inquiries", metrics.total_inquiries],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-slate-950/10">
+            <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/40 dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-slate-950/10">
               <p className="text-xs text-slate-400">{label}</p>
-              <p className="mt-2 text-2xl font-bold text-white">{value}</p>
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{value}</p>
             </div>
           ))}
         </div>
       )}
 
       <div className="mt-6">
-        {user.role !== "admin" && <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-          <h2 className="text-lg font-semibold text-white">Previous analyzed files</h2>
+        {user.role !== "admin" &&         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/60">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Previous analyzed files</h2>
           <p className="mt-1 text-xs text-slate-400">Open a saved analysis to return to its intelligence dashboard.</p>
           <div className="mt-4 space-y-2">
             {analyses.length === 0 && <p className="text-xs text-slate-500">No saved analyses yet.</p>}
