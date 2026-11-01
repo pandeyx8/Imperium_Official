@@ -111,11 +111,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
 
         {user.role === "admin" && (
           <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 shadow-lg shadow-slate-950/10 sm:p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/40 sm:p-5 dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-slate-950/10">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-white">Advisor inquiries</h2>
-                <p className="mt-1 text-xs text-slate-400">Institutional advisor requests submitted by users.</p>
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Advisor inquiries</h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Institutional advisor requests submitted by users.</p>
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
                 <label className="relative min-w-0 flex-1 lg:w-72">
@@ -125,7 +125,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
                     value={inquiryQuery}
                     onChange={(event) => setInquiryQuery(event.target.value)}
                     placeholder="Search name, college or email"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-500 focus:border-indigo-400"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500 focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-200"
                   />
                 </label>
                 <span className="self-center whitespace-nowrap text-xs text-slate-500">
@@ -141,9 +141,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
                   No inquiries match “{inquiryQuery}”.
                 </p>
               ) : (
-                <table className="min-w-[620px] w-full text-left text-xs text-slate-300">
+                <table className="min-w-[620px] w-full text-left text-xs text-slate-700 dark:text-slate-300">
                   <thead>
-                    <tr className="border-b border-slate-700 text-slate-400">
+                    <tr className="border-b border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400">
                       <th className="p-2">Contact</th>
                       <th className="p-2">Institution</th>
                       <th className="p-2">Submitted</th>
@@ -151,7 +151,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
                   </thead>
                   <tbody>
                     {visibleInquiries.map((inquiry) => (
-                      <tr key={inquiry.id} className="border-b border-slate-800">
+                      <tr key={inquiry.id} className="border-b border-slate-200 dark:border-slate-800">
                         <td className="p-2">
                           <span className="block">{inquiry.name}</span>
                           <span className="text-slate-500">{inquiry.official_email}</span>
@@ -175,20 +175,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onOpenAnalysis, 
             )}
           </div>
           {metrics && <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <h2 className="text-base font-semibold text-white">Top institutions</h2>
-              <div className="mt-3 space-y-2">{metrics.top_institutions.map((item) => <div key={item.institution} className="flex justify-between gap-3 text-xs"><span className="truncate text-slate-300">{item.institution}</span><span className="text-cyan-300">{item.count}</span></div>)}</div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">Top institutions</h2>
+              <div className="mt-3 space-y-2">{metrics.top_institutions.map((item) => <div key={item.institution} className="flex justify-between gap-3 text-xs"><span className="truncate text-slate-700 dark:text-slate-300">{item.institution}</span><span className="text-cyan-700 dark:text-cyan-300">{item.count}</span></div>)}</div>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <h2 className="text-base font-semibold text-white">Most active users</h2>
-              <div className="mt-3 space-y-2">{metrics.most_active_users.map((item) => <div key={item.email} className="flex justify-between gap-3 text-xs"><span className="truncate text-slate-300">{item.name}</span><span className="text-emerald-300">{item.analysis_count} analyses</span></div>)}</div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">Most active users</h2>
+              <div className="mt-3 space-y-2">{metrics.most_active_users.map((item) => <div key={item.email} className="flex justify-between gap-3 text-xs"><span className="truncate text-slate-700 dark:text-slate-300">{item.name}</span><span className="text-emerald-700 dark:text-emerald-300">{item.analysis_count} analyses</span></div>)}</div>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 md:col-span-2">
-              <h2 className="text-base font-semibold text-white">Monthly users</h2>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 md:col-span-2 dark:border-slate-800 dark:bg-slate-900/60">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">Monthly users</h2>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                 {metrics.monthly_users.map((item) => (
-                  <div key={item.month} className="rounded-lg bg-slate-950/60 p-3">
-                    <p className="text-[11px] text-slate-500">{item.month}</p>
+                  <div key={item.month} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950/60">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-500">{item.month}</p>
                     <p className="mt-1 text-lg font-semibold text-indigo-300">{item.count}</p>
                   </div>
                 ))}

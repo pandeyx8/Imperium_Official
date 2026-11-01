@@ -57,12 +57,12 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm dark:bg-slate-950/80">
+      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 text-slate-400 hover:text-white transition"
+          className="absolute right-4 top-4 text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
         >
           <X className="h-5 w-5" />
         </button>
@@ -72,14 +72,14 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20 mb-4">
               <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h3 className="text-xl font-bold text-white">Inquiry Registered</h3>
-            <p className="mt-2 text-xs text-slate-300 max-w-sm mx-auto">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Inquiry Registered</h3>
+            <p className="mx-auto mt-2 max-w-sm text-xs text-slate-700 dark:text-slate-300">
               {successResponse.message}
             </p>
-            <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left font-mono text-[11px] text-slate-400 space-y-1">
-              <div>Representative: <span className="text-white">{successResponse.name}</span></div>
-              <div>Institution: <span className="text-white">{successResponse.institution}</span></div>
-              <div>Official Email: <span className="text-white">{successResponse.official_email}</span></div>
+            <div className="mt-4 space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left font-mono text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              <div>Representative: <span className="text-slate-900 dark:text-white">{successResponse.name}</span></div>
+              <div>Institution: <span className="text-slate-900 dark:text-white">{successResponse.institution}</span></div>
+              <div>Official Email: <span className="text-slate-900 dark:text-white">{successResponse.official_email}</span></div>
             </div>
             <button
               type="button"
@@ -97,8 +97,8 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
                 Institutional Partnership
               </span>
             </div>
-            <h3 className="text-xl font-bold text-white">Connect with a Placement Specialist</h3>
-            <p className="mt-1 text-xs text-slate-400">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Connect with a Placement Specialist</h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Request automated multi-year NAAC / NIRF accreditation placement reports, campus drive automation, or API integration for your university.
             </p>
 
@@ -111,7 +111,7 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Full Name *
                 </label>
                 <div className="relative">
@@ -122,13 +122,13 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Prof. Ramesh Sharma"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950/80 dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Official Institutional Email *
                 </label>
                 <div className="relative">
@@ -139,14 +139,14 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tpo@university.edu.in"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950/80 dark:text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Institution / University *
                   </label>
                   <div className="relative">
@@ -157,13 +157,13 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
                       value={institution}
                       onChange={(e) => setInstitution(e.target.value)}
                       placeholder="National Institute of Tech"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950/80 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Designation / Role
                   </label>
                   <div className="relative">
@@ -171,7 +171,7 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
                     <select
                       value={designation}
                       onChange={(e) => setDesignation(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950/80 pl-9 pr-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950/80 dark:text-white"
                     >
                       <option value="Head, Training & Placement">Head, Training & Placement</option>
                       <option value="Placement Officer">Placement Officer</option>
@@ -184,24 +184,24 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
               </div>
 
               <div className="pt-2 space-y-2">
-                <label className="flex items-start space-x-2 text-[11px] text-slate-400">
+                <label className="flex items-start space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={consentGiven}
                     onChange={(e) => setConsentGiven(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500"
+                    className="mt-0.5 rounded border-slate-300 bg-white text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950"
                   />
                   <span>
                     I confirm this is an official inquiry on behalf of the university placement cell.
                   </span>
                 </label>
 
-                <label className="flex items-start space-x-2 text-[11px] text-slate-400">
+                <label className="flex items-start space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={communicationPreference}
                     onChange={(e) => setCommunicationPreference(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500"
+                    className="mt-0.5 rounded border-slate-300 bg-white text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950"
                   />
                   <span>
                     Send comprehensive annual benchmark placement intelligence reports to this email.

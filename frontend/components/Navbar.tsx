@@ -62,18 +62,23 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         {/* Brand */}
-        <div className="flex items-center space-x-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
-            <Database className="h-5 w-5 text-white" />
+        <button
+          type="button"
+          onClick={() => onStepClick?.("upload")}
+          aria-label="Go to PlacementIQ home"
+          className="flex min-w-0 items-center space-x-2 text-left sm:space-x-3"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25 sm:h-10 sm:w-10">
+            <Database className="h-4 w-4 text-white sm:h-5 sm:w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center space-x-2">
-              <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
+              <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
                 Placement<span className="text-indigo-600 dark:text-indigo-400">IQ</span>
               </span>
-              <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-500/20 dark:text-indigo-300">
+              <span className="hidden rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-500/20 dark:text-indigo-300 sm:inline">
                 Deterministic Engine
               </span>
             </div>
@@ -81,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Zero-Hallucination Institutional Placement Analytics
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Workflow Breadcrumbs */}
         <nav className="hidden md:flex items-center space-x-1 rounded-full bg-slate-100 p-1 ring-1 ring-slate-200 dark:bg-slate-900/90 dark:ring-slate-800">
@@ -120,8 +125,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Actions: Backend status and account controls */}
-        <div className="flex items-center space-x-3">
-          <button type="button" onClick={toggleTheme} aria-label={isDark ? "Use light theme" : "Use dark theme"} title={isDark ? "Use light theme" : "Use dark theme"} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <button type="button" onClick={toggleTheme} aria-label={isDark ? "Use light theme" : "Use dark theme"} title={isDark ? "Use light theme" : "Use dark theme"} className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 sm:p-2 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <div
@@ -130,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? `PostgreSQL & FastAPI Live (${health.latencyMs}ms)`
                 : "Backend Service Unavailable"
             }
-            className={`flex items-center space-x-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors ${
+            className={`flex items-center space-x-1.5 rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset transition-colors sm:px-2.5 ${
               health.ok
                 ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/20"
                 : "bg-amber-500/10 text-amber-300 ring-amber-500/20"
@@ -160,10 +165,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenLeadModal}
-            className="flex items-center space-x-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:from-indigo-400 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-slate-900"
+            className="flex items-center space-x-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-indigo-600 px-2 py-1.5 text-xs font-medium text-white shadow-sm transition hover:from-indigo-400 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-white sm:px-3 dark:focus:ring-offset-slate-900"
           >
             <UserCheck className="h-3.5 w-3.5" />
-            <span>Institutional Advisor</span>
+            <span className="hidden sm:inline">Institutional Advisor</span>
           </button>
         </div>
       </div>

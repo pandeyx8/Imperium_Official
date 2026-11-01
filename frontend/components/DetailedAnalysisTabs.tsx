@@ -56,7 +56,7 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16">
       {/* Tab Navigation */}
-      <div className="flex space-x-4 overflow-x-auto border-b border-slate-200 dark:border-slate-800">
+      <div className="flex gap-4 overflow-x-auto border-b border-slate-200 pb-px dark:border-slate-800">
         <button
           type="button"
           onClick={() => setActiveTab("departments")}
@@ -164,8 +164,8 @@ export const DetailedAnalysisTabs: React.FC<DetailedAnalysisTabsProps> = ({
       {/* Tab 2: Recruiters */}
       {activeTab === "recruiters" && (
         <div className="mt-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="relative w-72">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
               <input
                 type="text"
